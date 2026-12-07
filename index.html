@@ -1289,7 +1289,7 @@ function wardrobe() {
 let view = 'home', SES = null, lastAct = Date.now(), celebrating = false;
 let calM = (() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1); })();
 let selDay = today(), wordSearch = '';
-let adopt = { name: 'Mimi', fur: 'orange', owner: 'Eleonora' };
+let adopt = { name: '', fur: 'orange', owner: '' };
 
 function render() {
   renderHeader();
@@ -1344,8 +1344,8 @@ function adoptHtml() {
       <p>Schaffst du dein Tagesziel, ist es satt und glücklich – und an satten Tagen wächst es und bekommt neue Sachen zum Anziehen.</p>
       <div class="lbl">Fellfarbe</div>
       <div class="furs">${Object.entries(FURS).map(([k, f]) => `<button class="fur ${adopt.fur === k ? 'on' : ''}" data-act="adoptfur" data-v="${k}" title="${f.name}" aria-label="${f.name}" style="background:${f.c}"></button>`).join('')}</div>
-      <div class="lbl">Wie soll es heißen?</div><input class="txt" id="adname" maxlength="20" value="${esc(adopt.name)}">
-      <div class="lbl">Und wie heißt du?</div><input class="txt" id="adowner" maxlength="20" value="${esc(adopt.owner)}">
+      <div class="lbl">Wie soll es heißen?</div><input class="txt" id="adname" maxlength="20" placeholder="Name der Katze" autocomplete="off" value="${esc(adopt.name)}">
+      <div class="lbl">Und wie heißt du?</div><input class="txt" id="adowner" maxlength="20" placeholder="Dein Name" autocomplete="off" value="${esc(adopt.owner)}">
       <button class="primary go" data-act="adopt">💕 Adoptieren</button>
     </div></div>`;
 }
@@ -1842,8 +1842,10 @@ const ACT = {
   adoptfur: v => { adopt.fur = v; render(); },
   setfur: v => { S.cat.fur = v; save(); render(); },
   adopt: () => {
-    const c = S.cat;
-    c.name = (adopt.name || '').trim() || 'Mimi'; c.owner = (adopt.owner || '').trim() || 'Eleonora'; c.fur = adopt.fur;
+    const c = S.cat, nm = (adopt.name || '').trim(), ow = (adopt.owner || '').trim();
+    if (!nm) { toast('Wie soll dein Kätzchen heißen? 🐱'); const el = $('#adname'); if (el) el.focus(); return; }
+    if (!ow) { toast('Und wie heißt du?'); const el = $('#adowner'); if (el) el.focus(); return; }
+    c.name = nm; c.owner = ow; c.fur = adopt.fur;
     c.adopted = today(); c.lastVisit = today(); c.fzCheck = addDays(today(), -1);
     c.got = ITEMS.filter(i => i.at <= fedDays()).map(i => i.id);
     askPersist(); save();
