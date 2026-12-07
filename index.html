@@ -876,9 +876,6 @@ const isWeb = /^https?:$/.test(location.protocol);
 const baseUrl = () => location.href.split('#')[0];
 const exportObj = () => Object.assign({}, S, { exportedAt: Date.now(), app: APP_VERSION });
 const backupName = () => `vokabel-lernstand-${today()}.json`;
-function needsBackup() {
-  return hasProgress(S) && Object.keys(S.days).length >= 2 && (!S.lastBackup || daysBetween(S.lastBackup, today()) >= 7);
-}
 function markBackup() { S.lastBackup = today(); save(); }
 let bkCode = null;
 async function openBackup() {
@@ -1359,8 +1356,6 @@ function renderHome() {
   const info = poolInfo(l, mode);
   let warn = '';
   if (!storageOK) warn += `<div class="warn">⚠️ Der Browser erlaubt gerade kein Speichern. Der Lernstand geht beim Schließen verloren. (Privates Fenster?)</div>`;
-  if (!hasProgress(S)) warn += `<div class="info">📱 Neues Handy oder neue Version? <button class="linkb" data-act="restore">Lernstand laden</button></div>`;
-  else if (needsBackup()) warn += `<div class="warn">💾 ${S.lastBackup ? `Seit ${daysBetween(S.lastBackup, today())} Tagen` : 'Noch'} keine Sicherung. <button class="linkb" data-act="backup">Jetzt sichern</button></div>`;
 
   let goLabel, goAct = 'start';
   if (!info.total) { goLabel = 'Keine passenden Wörter ausgewählt'; goAct = ''; }
@@ -1611,7 +1606,6 @@ function celebrate() {
     <h2>Tagesziel geschafft!</h2>
     <p>${S.set.goal} Minuten gelernt – ${S.cat.adopted ? `${esc(S.cat.name)} ist satt und glücklich! 😻` : 'super gemacht!'}<br>🔥 Serie: ${st} ${st === 1 ? 'Tag' : 'Tage'}</p>
     ${extra}
-    ${needsBackup() ? `<p class="small">💾 Zeit für eine Sicherung: <button class="linkb" data-act="celbackup">Lernstand sichern</button></p>` : ''}
     <div class="acts"><button class="primary" data-act="celgo">Weiter lernen</button><button data-act="celstop">Für heute aufhören</button></div></div>`;
   document.body.appendChild(ov);
 }
@@ -1787,7 +1781,6 @@ const ACT = {
   },
   celgo: () => closeCel(),
   celstop: () => { closeCel(); endSession(); },
-  celbackup: () => { closeCel(); endSession(); openBackup(); },
   calprev: () => { calM = new Date(calM.getFullYear(), calM.getMonth() - 1, 1); render(); },
   calnext: () => { calM = new Date(calM.getFullYear(), calM.getMonth() + 1, 1); render(); },
   calday: v => { selDay = v; render(); },
