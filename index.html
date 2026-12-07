@@ -166,6 +166,13 @@ input.ans.mid{border-color:var(--mid);background:var(--mid-soft)}
 input.ans.bad{border-color:var(--bad);background:var(--bad-soft)}
 .accents{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:10px}
 .accents button{padding:6px 12px;font-size:18px;background:var(--bg);color:var(--ink);min-width:44px;min-height:42px}
+.kbd{margin:12px auto 0;max-width:520px;display:flex;flex-direction:column;gap:6px;user-select:none;-webkit-user-select:none}
+.kbd .kr{display:flex;gap:4px;justify-content:center}
+.kbd button{flex:1 1 0;min-width:0;padding:0;height:46px;border-radius:9px;font-size:20px;font-weight:500;background:#fff;color:var(--ink);box-shadow:0 1px 0 rgba(0,0,0,.18),0 0 0 1px var(--line)}
+.kbd button:active{background:var(--accent-soft)}
+.kbd button.k2{flex-grow:1.6;font-size:17px;background:#e9e5dc}
+.kbd button.ksp{flex-grow:5;font-size:14px;color:var(--muted)}
+.kbd .kr.acc button{background:var(--accent-soft);color:var(--accent-2)}
 .fb{font-size:20px;font-weight:700;margin-top:14px}
 .fb.ok{color:var(--ok)}.fb.mid{color:var(--mid)}.fb.bad{color:var(--bad)}
 .gm{color:var(--m)}.gf{color:var(--f)}
@@ -687,7 +694,7 @@ const IDB_NAME = 'vokabeltrainer-eleonora';
 let storageOK = true, S, idb = null, persisted = null, lsHadData = false;
 function defState() {
   return { v: 2, rev: 0, savedAt: 0, cards: {}, days: {}, log: [], lastBackup: null,
-           set: { goal: 10, lang: 'en', mode: 'card', dir: 'f2d', units: { en: [], fr: [] }, known: [] },
+           set: { goal: 10, lang: 'en', mode: 'card', dir: 'f2d', units: { en: [], fr: [] }, known: [], kbd: 'auto' },
            cat: { adopted: null, name: 'Mimi', fur: 'orange', owner: 'Eleonora', wear: [], got: [], freezes: 0, fzCheck: null, lastVisit: null } };
 }
 function fixState() {
@@ -1491,6 +1498,17 @@ function timerHtml() {
   const d = S.days[today()], sec = d ? d.sec : 0, g = goalSec();
   return `${SES && SES.paused && !SES.waiting ? '<span class="paused">⏸</span>' : ''}${ring(sec / g, 40, 6, '')}<span>${mmss(Math.min(sec, 5999))} / ${mmss(g)}</span>`;
 }
+/* Eigene Bildschirmtastatur (Handy): keine Wortvorschläge wie bei Gboard */
+const IS_TOUCH = window.matchMedia && matchMedia('(pointer: coarse)').matches;
+const ownKbd = () => IS_TOUCH && S.set.kbd !== 'system';
+function kbdHtml(tl) {
+  const k = c => `<button data-act="acc" data-v="${c}">${c}</button>`;
+  const row = (str, cls = '') => `<div class="kr ${cls}">${[...str].map(k).join('')}</div>`;
+  const acc = tl === 'fr' ? row('éèêàâçîôûœ', 'acc') : '';
+  return `<div class="kbd">${acc}${row('qwertzuiopü')}${row('asdfghjklöä')}
+    <div class="kr">${[...'yxcvbnmß'].map(k).join('')}<button class="k2" data-act="bksp" aria-label="Löschen">⌫</button></div>
+    <div class="kr">${k("'")}${k('-')}<button class="ksp" data-act="acc" data-v=" ">Leerzeichen</button>${k(',')}${k('.')}</div></div>`;
+}
 function renderLearn() {
   const bar = `<div class="learnbar"><button class="ghost" data-act="end" style="padding:.5em .7em">✕ Fertig</button>
     ${S.cat.adopted ? `<div class="catwrap mini" data-cat="mini">${catInner('mini')}</div>` : ''}
@@ -1524,9 +1542,11 @@ function renderLearn() {
   } else {
     const r = SES.res;
     const ph = mode === 'forms' ? (/^Plural/i.test(c.f) ? 'Plural eintippen …' : 'alle Formen eintippen …') : 'Antwort eintippen …';
-    body = `<input id="ans" class="ans ${r ? r.r : ''}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" placeholder="${ph}" value="${esc(SES.input)}" ${SES.checked ? 'disabled' : ''}>`;
+    const own = ownKbd();
+    body = `<input id="ans" class="ans ${r ? r.r : ''}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" ${own ? 'inputmode="none"' : ''} placeholder="${ph}" value="${esc(SES.input)}" ${SES.checked ? 'disabled' : ''}>`;
     if (!SES.checked) {
-      if (o.tl === 'fr') body += `<div class="accents">${ACCENTS.map(a => `<button data-act="acc" data-v="${a}">${a}</button>`).join('')}</div>`;
+      if (own) body += kbdHtml(o.tl);
+      else if (o.tl === 'fr') body += `<div class="accents">${ACCENTS.map(a => `<button data-act="acc" data-v="${a}">${a}</button>`).join('')}</div>`;
       body += `<div class="acts"><button class="ghost" data-act="idk">Weiß ich nicht</button><button class="primary" data-act="check">Prüfen<kbd>Enter</kbd></button></div>`;
     } else {
       const fbText = r.r === 'ok' ? (r.msg || '✓ Richtig!') : r.r === 'mid' ? r.msg : (r.idk ? 'Die Lösung ist:' : '✗ Leider falsch. Richtig ist:');
@@ -1723,6 +1743,10 @@ function renderSettings() {
     <div class="card"><h2>🛟 Automatische Kopien auf diesem Gerät</h2>
       <p class="muted small">Jeden Tag wird automatisch eine Kopie angelegt (die letzten 14 Tage), außerdem vor jedem Laden oder Zurücksetzen.</p>
       <div id="snaps"><p class="muted small">Lade …</p></div></div>
+    <div class="card"><h2>⌨️ Tastatur beim Schreiben</h2>
+      <p class="small">Am Handy schlägt die normale Tastatur (z. B. Gboard) Wörter vor – dann ist der Vokabeltest zu einfach. Die eigene Tastatur der App macht keine Vorschläge.</p>
+      <div class="seg"><button data-act="setkbd" data-v="auto" class="${S.set.kbd !== 'system' ? 'on' : ''}">Eigene Tastatur</button><button data-act="setkbd" data-v="system" class="${S.set.kbd === 'system' ? 'on' : ''}">Handy-Tastatur</button></div>
+      <p class="muted small">Gilt nur für Handys und Tablets. Am Computer wird immer die normale Tastatur benutzt.</p></div>
     <div class="card"><h2>Tagesziel</h2>
       <div class="row">Jeden Tag <input type="number" id="goal" min="1" max="120" value="${S.set.goal}"> Minuten lernen.</div>
       <p class="muted" style="font-size:14px">Der Timer läuft nur, während wirklich geübt wird. Nach 1 Minute ohne Eingabe oder wenn die App im Hintergrund ist, pausiert er.</p></div>
@@ -1779,6 +1803,14 @@ const ACT = {
     inp.value = inp.value.slice(0, s) + v + inp.value.slice(e); SES.input = inp.value;
     inp.focus(); inp.setSelectionRange(s + v.length, s + v.length);
   },
+  bksp: () => {
+    const inp = $('#ans'); if (!inp) return;
+    let s = inp.selectionStart ?? inp.value.length, e = inp.selectionEnd ?? s;
+    if (s === e && s > 0) s--;
+    inp.value = inp.value.slice(0, s) + inp.value.slice(e); SES.input = inp.value;
+    inp.focus(); inp.setSelectionRange(s, s);
+  },
+  setkbd: v => { S.set.kbd = v; save(); render(); },
   celgo: () => closeCel(),
   celstop: () => { closeCel(); endSession(); },
   calprev: () => { calM = new Date(calM.getFullYear(), calM.getMonth() - 1, 1); render(); },
@@ -1849,7 +1881,7 @@ document.addEventListener('click', e => {
   if (!b || b.disabled || !b.dataset.act) return;
   const fn = ACT[b.dataset.act]; if (fn) fn(b.dataset.v, b, e);
 });
-document.addEventListener('mousedown', e => { if (e.target.closest('.accents button')) e.preventDefault(); });
+document.addEventListener('mousedown', e => { if (e.target.closest('.accents button, .kbd button')) e.preventDefault(); });
 document.addEventListener('input', e => {
   const id = e.target.id;
   if (id === 'ans' && SES) SES.input = e.target.value;
