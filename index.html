@@ -8,6 +8,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Vokabeln">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%90%B1%3C/text%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Eleonoras Vokabeltrainer</title>
 <style>
 :root{
@@ -880,6 +882,12 @@ async function unpack(text) {
   return obj;
 }
 const isWeb = /^https?:$/.test(location.protocol);
+/* --- Als App installieren (PWA) --- */
+let installEvt = null;
+const isStandalone = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (view === 'settings') render(); });
+window.addEventListener('appinstalled', () => { installEvt = null; toast('App installiert ✓'); if (view === 'settings') render(); });
+if (isWeb && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 const baseUrl = () => location.href.split('#')[0];
 const exportObj = () => Object.assign({}, S, { exportedAt: Date.now(), app: APP_VERSION });
 const backupName = () => `vokabel-lernstand-${today()}.json`;
@@ -1743,6 +1751,11 @@ function renderSettings() {
     <div class="card"><h2>🛟 Automatische Kopien auf diesem Gerät</h2>
       <p class="muted small">Jeden Tag wird automatisch eine Kopie angelegt (die letzten 14 Tage), außerdem vor jedem Laden oder Zurücksetzen.</p>
       <div id="snaps"><p class="muted small">Lade …</p></div></div>
+    <div class="card"><h2>📲 Als App installieren</h2>
+      ${isStandalone() ? '<p>✅ Der Vokabeltrainer läuft gerade als App.</p>'
+        : installEvt ? '<p class="small">Damit bekommt der Vokabeltrainer ein eigenes Symbol und öffnet sich ohne Browser-Leiste – auch ohne Internet.</p><button class="primary" data-act="install">📲 Jetzt installieren</button>'
+        : '<p class="small">Android/Chrome: Menü <b>⋮</b> → <b>„App installieren“</b> bzw. <b>„Zum Startbildschirm hinzufügen“</b>.<br>iPhone/Safari: Teilen-Knopf → <b>„Zum Home-Bildschirm“</b>.</p>'}
+      <p class="muted small">Der Lernstand bleibt dabei erhalten – App und Webseite teilen sich denselben Speicher.</p></div>
     <div class="card"><h2>⌨️ Tastatur beim Schreiben</h2>
       <p class="small">Am Handy schlägt die normale Tastatur (z. B. Gboard) Wörter vor – dann ist der Vokabeltest zu einfach. Die eigene Tastatur der App macht keine Vorschläge.</p>
       <div class="seg"><button data-act="setkbd" data-v="auto" class="${S.set.kbd !== 'system' ? 'on' : ''}">Eigene Tastatur</button><button data-act="setkbd" data-v="system" class="${S.set.kbd === 'system' ? 'on' : ''}">Handy-Tastatur</button></div>
@@ -1811,6 +1824,7 @@ const ACT = {
     inp.focus(); inp.setSelectionRange(s, s);
   },
   setkbd: v => { S.set.kbd = v; save(); render(); },
+  install: async () => { if (!installEvt) return; installEvt.prompt(); try { await installEvt.userChoice; } catch (e) {} installEvt = null; render(); },
   celgo: () => closeCel(),
   celstop: () => { closeCel(); endSession(); },
   calprev: () => { calM = new Date(calM.getFullYear(), calM.getMonth() - 1, 1); render(); },
