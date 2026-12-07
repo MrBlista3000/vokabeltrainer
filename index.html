@@ -1,0 +1,1904 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f3ee">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Vokabeln">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%90%B1%3C/text%3E%3C/svg%3E">
+<title>Eleonoras Vokabeltrainer</title>
+<style>
+:root{
+  --bg:#f5f3ee; --card:#fff; --ink:#23262d; --muted:#6c7182; --line:#e5e1d6;
+  --accent:#4c63e6; --accent-2:#3a4fc7; --accent-soft:#e8ebfd;
+  --ok:#2e9d5a; --ok-soft:#ddf3e5; --bad:#d64b47; --bad-soft:#fbe4e3; --mid:#c98a06; --mid-soft:#fcf1d6;
+  --m:#2563d6; --f:#d4374b; --r:16px;
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:.6em 1.1em;background:var(--accent-soft);color:var(--accent-2);font-weight:600;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:hover{filter:brightness(.96)}
+button:disabled{opacity:.45;cursor:default}
+button.primary{background:var(--accent);color:#fff}
+button.ghost{background:transparent;color:var(--muted)}
+button.okb{background:var(--ok);color:#fff}
+button.badb{background:var(--bad);color:#fff}
+button.danger{background:var(--bad-soft);color:var(--bad)}
+button.linkb{background:transparent;padding:0;color:var(--accent-2);text-decoration:underline;border-radius:0}
+.wide{width:100%;margin-top:8px;padding:13px}
+kbd{font:12px ui-monospace,monospace;background:rgba(0,0,0,.1);border-radius:5px;padding:1px 6px;margin-left:8px;font-weight:400}
+@media (hover:none){kbd,.kbdhint{display:none}}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+header{position:sticky;top:0;z-index:5;background:rgba(245,243,238,.95);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.hwrap{max-width:980px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.brand{font-weight:800;font-size:18px;margin-right:auto}
+#hpills{display:flex;gap:6px}
+nav.desk{display:flex;gap:4px;flex-wrap:wrap}
+nav.desk button{background:transparent;color:var(--muted);padding:.45em .8em}
+nav.desk button.on{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+.tabbar{display:none}
+.pill{background:var(--card);border-radius:999px;padding:4px 11px;font-size:14px;font-weight:600;box-shadow:var(--shadow);white-space:nowrap}
+.pill.done{background:var(--ok-soft);color:var(--ok)}
+main{max-width:980px;margin:0 auto;padding:20px 16px 60px}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:20px;margin-bottom:16px}
+h2{font-size:18px;margin:0 0 12px}
+h3{font-size:14px;margin:16px 0 8px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.seg{display:inline-flex;background:var(--bg);border-radius:12px;padding:4px;gap:4px;flex-wrap:wrap}
+.seg button{background:transparent;color:var(--muted);padding:.45em .9em}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.langsel{display:flex;gap:12px;margin-bottom:16px}
+.langsel button{flex:1;font-size:20px;padding:14px;background:var(--card);color:var(--ink);box-shadow:var(--shadow);border:2px solid transparent}
+.langsel button.on{border-color:var(--accent);background:var(--accent-soft)}
+.langsel small{display:block;font-size:13px;color:var(--muted);font-weight:500}
+.ringwrap{position:relative;display:inline-block;flex:none}
+.ringlbl{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.15}
+.week{display:flex;gap:6px;margin-top:10px;justify-content:space-between;max-width:300px}
+.wd{width:34px;text-align:center;font-size:12px;color:var(--muted)}
+.dot{width:28px;height:28px;border-radius:8px;margin:2px auto 0;background:#e8e4da;display:flex;align-items:center;justify-content:center;font-size:14px}
+.dot.part{background:#f2d675}.dot.done{background:var(--ok)}.dot.frozen{background:#bfe0f5}
+.dot.tod{outline:2px solid var(--accent);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--bg);color:var(--ink);font-weight:600;border:2px solid transparent;text-align:left;padding:.5em .8em}
+.chip.on{background:var(--accent-soft);border-color:var(--accent)}
+.chip small{display:block;color:var(--muted);font-size:12px;font-weight:500}
+.go{width:100%;font-size:21px;padding:16px;border-radius:16px;margin-top:10px}
+.boxes{display:flex;gap:8px;align-items:flex-end;height:120px;margin-top:8px}
+.bx{flex:1;text-align:center;font-size:12px;color:var(--muted);display:flex;flex-direction:column;justify-content:flex-end;height:100%}
+.bx .bar{border-radius:6px 6px 0 0;margin:2px auto 0;width:70%;min-height:3px}
+.bx b{color:var(--ink);font-size:14px}
+.warn{background:var(--mid-soft);border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:14px}
+.info{background:var(--accent-soft);border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:14px}
+/* ---------- Katze ---------- */
+.hero{display:grid;grid-template-columns:minmax(230px,320px) 1fr;gap:22px;align-items:center}
+.scene{position:relative;border-radius:18px;background:linear-gradient(#fff3df 0 70%,#efd9bb 70%);padding:14px 10px 4px;min-height:250px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+.scene::before{content:'';position:absolute;top:16px;left:16px;width:56px;height:48px;border-radius:8px;background:linear-gradient(#a9dbff,#e3f3ff);box-shadow:inset 0 0 0 4px #fff,0 0 0 2px #ead8b9}
+.scene.night{background:linear-gradient(#2f3766 0 70%,#262c52 70%)}
+.scene.night::before{background:radial-gradient(circle at 68% 38%,#fff3bf 0 7px,transparent 8px),radial-gradient(circle at 25% 70%,#fff 0 1.5px,transparent 2px),linear-gradient(#10163a,#27306a);box-shadow:inset 0 0 0 4px #4a5285,0 0 0 2px #1c2246}
+.catwrap{position:relative;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.catwrap svg{display:block;width:100%;height:auto;overflow:visible}
+.catwrap.big{width:min(250px,72vw);display:flex;flex-direction:column;align-items:center}
+.bubble{background:#fff;border-radius:16px;padding:8px 13px;font-weight:650;font-size:15px;line-height:1.35;box-shadow:0 2px 10px rgba(0,0,0,.08);position:relative;margin-bottom:4px;text-align:center;color:var(--ink);animation:pop .35s ease-out;max-width:260px}
+.bubble::after{content:'';position:absolute;bottom:-7px;left:50%;margin-left:-7px;border:7px solid transparent;border-top-color:#fff;border-bottom:0}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+.catwrap.mini{width:58px;flex:none;cursor:default}
+.minisay{position:absolute;left:50%;top:100%;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:12px;font-weight:700;padding:2px 8px;border-radius:8px;white-space:nowrap;animation:pop .25s;z-index:3}
+.modalcat{width:160px;margin:0 auto 6px;cursor:default}
+.pt{position:absolute;left:50%;top:45%;font-size:22px;pointer-events:none;animation:rise 1.4s ease-out forwards;z-index:4}
+@keyframes rise{from{transform:translate(-50%,0) scale(.6);opacity:1}to{transform:translate(calc(-50% + var(--dx)),-110px) scale(1.25);opacity:0}}
+.cat .tail{transform-origin:136px 170px;animation:swish 2.6s ease-in-out infinite}
+@keyframes swish{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(9deg)}}
+.cat .eye{transform-box:fill-box;transform-origin:center;animation:blink 4.6s infinite}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.12)}}
+.cat .bodyg{transform-origin:100px 188px;animation:breathe 3.2s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.02,.98)}}
+.cat .head{transform-origin:100px 132px;transition:transform .35s}
+.cat.m-curious .head{transform:rotate(-11deg)}
+.cat.m-sad .head{transform:translateY(5px) rotate(5deg)}
+.cat.m-sleepy .head{transform:translateY(6px) rotate(-4deg)}
+.cat.m-hungry .head{animation:beg 1.8s ease-in-out infinite}
+@keyframes beg{50%{transform:rotate(6deg)}}
+.cat.m-love .head{animation:nuzzle 1.5s ease-in-out infinite}
+@keyframes nuzzle{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+.cat.m-eating .head{animation:munch .42s ease-in-out infinite}
+@keyframes munch{50%{transform:translateY(5px)}}
+.cat.m-excited .all,.cat.m-cheer .all,.cat.m-play .all{animation:hop .46s ease-in-out infinite}
+.cat.m-cheer .all{animation-iteration-count:2}
+@keyframes hop{50%{transform:translateY(-13px)}}
+.cat.m-sleepy .tail,.cat.m-sad .tail{animation-duration:7s}
+.cat .float{transform-box:fill-box;animation:floatup 2.2s ease-in infinite}
+.cat .float.d2{animation-delay:1.1s}
+@keyframes floatup{0%{transform:translateY(8px);opacity:0}20%{opacity:1}100%{transform:translateY(-28px);opacity:0}}
+.cat .yarn{transform-box:fill-box;transform-origin:center;animation:roll .7s ease-in-out infinite alternate}
+@keyframes roll{from{transform:translateX(-7px) rotate(-35deg)}to{transform:translateX(7px) rotate(35deg)}}
+@media (prefers-reduced-motion:reduce){.cat *,.cat,.bubble,.pt{animation:none!important}}
+.catname{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.catname b{font-size:22px}
+.catname button{margin-left:auto;padding:.4em .8em;font-size:14px}
+.need{margin:9px 0}
+.nlab{display:flex;justify-content:space-between;font-size:15px;font-weight:650;gap:8px;align-items:baseline}
+.nlab .muted{font-weight:500;font-size:12.5px;text-align:right}
+.nbar{height:13px;border-radius:999px;background:#eee8dc;overflow:hidden;margin-top:3px}
+.nbar i{display:block;height:100%;border-radius:999px;transition:width .6s}
+.nbar i.food{background:linear-gradient(90deg,#f8b15d,#ef7d36)}
+.nbar i.water{background:linear-gradient(90deg,#7ccdf6,#3d9be0)}
+.nbar i.play{background:linear-gradient(90deg,#f7a1c3,#e2558e)}
+.streakrow{font-size:14px;margin-top:8px}
+.goal-hint{font-size:13px;color:var(--muted);margin-top:6px}
+.items{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0;text-align:left}
+.item{background:var(--bg);color:var(--ink);display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:2px solid transparent;font-size:14px;padding:.55em .7em;text-align:left}
+.item span{font-size:22px}
+.item.on{border-color:var(--accent);background:var(--accent-soft)}
+.item small{width:100%;color:var(--muted);font-weight:500;font-size:11.5px;margin-top:-4px}
+.furs{display:flex;gap:10px;margin:6px 0 14px;flex-wrap:wrap}
+.fur{width:42px;height:42px;border-radius:50%;padding:0;border:3px solid #fff;box-shadow:0 0 0 2px var(--line)}
+.fur.on{box-shadow:0 0 0 3px var(--accent)}
+.lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+input.txt,textarea.txt{font:inherit;font-size:16px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;width:100%;margin:4px 0 12px;background:#fff;color:var(--ink);outline:none}
+input.txt:focus,textarea.txt:focus{border-color:var(--accent)}
+textarea.txt{font-family:ui-monospace,monospace;font-size:13px;resize:vertical}
+/* ---------- Lernen ---------- */
+.learnbar{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.tmr{display:flex;align-items:center;gap:10px;font-weight:700;margin-left:auto}
+.tmr .paused{color:var(--mid);font-weight:600;font-size:13px}
+.flash{background:var(--card);border-radius:22px;box-shadow:var(--shadow);padding:26px 22px;text-align:center;min-height:320px}
+.flash.tapflip{cursor:pointer}
+.meta{color:var(--muted);font-size:13px}
+.prompt{font-size:clamp(26px,7.5vw,36px);font-weight:700;margin:20px 0 6px;line-height:1.25;overflow-wrap:anywhere}
+.prompt.cz{font-size:clamp(19px,5.4vw,24px);font-weight:500}
+.ask{color:var(--muted)}
+.answer{font-size:clamp(22px,6.6vw,30px);font-weight:700;color:var(--accent-2);margin:16px 0 4px;overflow-wrap:anywhere}
+.det{text-align:left;max-width:640px;margin:18px auto 0;border-top:1px solid var(--line);padding-top:12px}
+.det>div{margin:8px 0}
+.acts{display:flex;gap:12px;justify-content:center;margin-top:22px;flex-wrap:wrap}
+.acts button{font-size:18px;padding:14px 22px;min-width:200px}
+input.ans{font:inherit;font-size:24px;padding:12px 16px;border:2px solid var(--line);border-radius:14px;width:min(540px,100%);text-align:center;outline:none;margin-top:18px;background:#fff;color:var(--ink)}
+input.ans:focus{border-color:var(--accent)}
+input.ans.ok{border-color:var(--ok);background:var(--ok-soft)}
+input.ans.mid{border-color:var(--mid);background:var(--mid-soft)}
+input.ans.bad{border-color:var(--bad);background:var(--bad-soft)}
+.accents{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.accents button{padding:6px 12px;font-size:18px;background:var(--bg);color:var(--ink);min-width:44px;min-height:42px}
+.fb{font-size:20px;font-weight:700;margin-top:14px}
+.fb.ok{color:var(--ok)}.fb.mid{color:var(--mid)}.fb.bad{color:var(--bad)}
+.gm{color:var(--m)}.gf{color:var(--f)}
+.gap{display:inline-block;border-bottom:3px solid var(--accent);min-width:90px;color:var(--accent-2);font-weight:700;padding:0 4px}
+/* ---------- Fortschritt ---------- */
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.tile{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:16px}
+.tile b{font-size:28px;display:block;line-height:1.2}
+.tile span{color:var(--muted);font-size:13px}
+.calhead{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.calhead h2{margin:0;flex:1;text-align:center}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal .h{font-size:12px;color:var(--muted);text-align:center;font-weight:600}
+.cd{aspect-ratio:1/1;border-radius:10px;background:#e8e4da;padding:5px 7px;font-size:13px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;border:2px solid transparent;text-align:left;color:var(--ink);font-weight:500;min-width:0}
+.cd.part{background:#f5df94}.cd.done{background:#86d3a2}.cd.frozen{background:#cfe8f8}
+.cd.fut{opacity:.4;cursor:default}
+.cd.sel{border-color:var(--ink)}
+.cd.tod{box-shadow:inset 0 0 0 2px var(--accent)}
+.cd small{font-weight:700;font-size:12px}
+.cd.empty{background:transparent;cursor:default}
+.legend{margin-top:10px}
+.legend span{display:inline-flex;gap:6px;align-items:center;margin-right:14px;font-size:13px;color:var(--muted)}
+.sw{width:14px;height:14px;border-radius:4px;display:inline-block}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:12px}
+table.cmp td:nth-child(n+2),table.cmp th:nth-child(n+2){text-align:center}
+.fach{display:inline-block;min-width:28px;text-align:center;border-radius:6px;padding:1px 6px;font-size:12px;font-weight:700;background:var(--bg);color:var(--muted)}
+.fach.f1{background:var(--bad-soft);color:var(--bad)}
+.fach.f2,.fach.f3{background:var(--mid-soft);color:var(--mid)}
+.fach.f4,.fach.f5{background:var(--ok-soft);color:var(--ok)}
+.wbars{display:flex;gap:10px;align-items:flex-end;height:130px}
+.wb{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:12px;color:var(--muted)}
+.wb .bar{width:70%;background:var(--ok);border-radius:6px 6px 0 0;min-height:3px}
+.wb b{color:var(--ink)}
+.search{font:inherit;font-size:16px;padding:8px 12px;border:2px solid var(--line);border-radius:10px;width:min(320px,100%)}
+.stat{list-style:none;padding:0;margin:8px 0}
+.stat li{margin:4px 0}
+code{font-size:12px;background:var(--bg);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+/* ---------- Dialoge ---------- */
+.overlay{position:fixed;inset:0;background:rgba(20,22,30,.45);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal{background:var(--card);border-radius:22px;padding:28px;max-width:460px;width:100%;text-align:center;max-height:92vh;overflow:auto}
+.modal .big{font-size:60px}
+.modal p{margin:8px 0}
+.confetti{position:fixed;top:-50px;font-size:28px;animation:fall linear forwards;z-index:60;pointer-events:none}
+@keyframes fall{to{transform:translateY(115vh) rotate(600deg)}}
+.toast{position:fixed;bottom:calc(24px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;z-index:70;box-shadow:var(--shadow);max-width:90vw;text-align:center}
+input[type=number]{font:inherit;width:80px;padding:6px 10px;border:2px solid var(--line);border-radius:10px}
+/* ---------- Handy ---------- */
+@media(max-width:720px){
+  .grid2{grid-template-columns:1fr;gap:0}
+  .tiles{grid-template-columns:repeat(2,1fr);gap:10px}
+  .hero{grid-template-columns:1fr;gap:12px}
+  .scene{min-height:0}
+  nav.desk{display:none}
+  .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(255,255,255,.97);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));gap:4px}
+  .tabbar button{flex:1;background:transparent;color:var(--muted);padding:4px 0 3px;font-size:11px;font-weight:650;display:flex;flex-direction:column;align-items:center;gap:1px;border-radius:12px;min-width:0}
+  .tabbar button i{font-style:normal;font-size:22px;line-height:1.15}
+  .tabbar button.on{color:var(--accent-2);background:var(--accent-soft)}
+  body.learning .tabbar{display:none}
+  main{padding:12px 12px calc(90px + env(safe-area-inset-bottom))}
+  body.learning main{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+  body:not(.learning) .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+  .hwrap{padding:8px 12px}
+  .brand{font-size:16px}
+  .card{padding:16px;margin-bottom:12px}
+  .langsel{gap:8px;margin-bottom:12px}
+  .langsel button{font-size:17px;padding:11px 8px}
+  .flash{padding:18px 14px;border-radius:20px;min-height:0}
+  .prompt{margin:14px 0 4px}
+  input.ans{font-size:21px;margin-top:14px}
+  .cd{padding:3px 4px;font-size:12px;border-radius:8px}
+  .cd small{font-size:9.5px}
+  .cal{gap:4px}
+  .seg{display:flex}
+  .seg button{flex:1;padding:.5em .6em}
+  th,td{padding:6px 5px}
+}
+@media(max-width:560px){
+  .overlay{align-items:flex-end;padding:0}
+  .modal{border-radius:22px 22px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom));max-width:none}
+  .acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .acts button{min-width:0;padding:15px 8px;font-size:17px}
+  .acts button:only-child{grid-column:1/-1}
+}
+@media(max-width:420px){.bl{display:none}.pill{padding:3px 9px;font-size:13px}}
+</style>
+</head>
+<body>
+<header><div class="hwrap" id="hdr"></div></header>
+<main id="app"></main>
+<nav class="tabbar" id="tabbar"></nav>
+<input type="file" id="imp" hidden>
+
+<!--
+  ===================== VOKABELN =====================
+  Aufbau:
+    @sprache|einheit-id|Titel           -> neue Einheit (sprache: en oder fr)
+    Wort|Deutsch|Beispielsatz|Beispiel auf Deutsch|Formen|Hinweis|id(optional)
+  Leere Felder einfach leer lassen. Zeilen mit # sind Kommentare.
+  WICHTIG: Das "Wort" (erste Spalte) bestehender Vokabeln nicht mehr ändern,
+  sonst geht der Lernstand dieser Vokabel verloren (außer man vergibt eine feste id).
+-->
+<script type="text/plain" id="vokabeln">
+# ---------------- FRANZÖSISCH ----------------
+@fr|fr-ad|Au début (S. 158)
+Bienvenue!|Willkommen!||||Das „en“ in bienvenue spricht man durch die Nase. Das geht leichter, wenn du dabei lächelst.
+Bonjour.|Guten Tag!||||Das j spricht man wie in „Journalist“.
+je m'appelle|ich heiße|Bonjour! Je m'appelle Célia.|Guten Tag! Ich heiße Célia.
+moi|ich (betont)
+c'est|das ist|C'est Hugo.|Das ist Hugo.
+Salut! (fam.)|Hallo! (ugs.); Grüß dich! (ugs.); Tschüs! (ugs.)||||Mit Salut! begrüßt und verabschiedet man Freunde. Erwachsene grüßt man mit „Bonjour madame!“ oder „Bonjour monsieur!“.
+et|und||||Das t am Ende spricht man nicht aus.
+toi|du (betont)
+comment|wie (Frage)
+Tu t'appelles comment?|Wie heißt du?|Moi, je m'appelle Liane. Et toi, tu t'appelles comment?|Ich heiße Liane. Und du, wie heißt du?
+Ça va?|Wie geht's?||||Das Häkchen unter dem C heißt „une cédille“: ç spricht man wie [s].
+un bisou|ein Küsschen||||Das s spricht man stimmhaft [z] – wie eine summende Biene.
+merci|danke|Ça va? – Ça va, merci.|Wie geht's? – Es geht mir gut, danke.
+À bientôt!|Bis bald!||||Das t am Ende spricht man nicht.
+oui|ja
+à plus (fam.)|Bis später!
+bien|gut (Adverb)
+Ça va bien.|Es geht (mir) gut.
+Au revoir!|Auf Wiedersehen!
+voilà|da ist / das ist; da sind / das sind|Voilà Arthur!|Das ist Arthur!
+Bonjour les amis!|Guten Tag, Freunde!||||„les amis“ spricht man wie ein Wort: [lezami].
+
+@fr|fr-u1|Unité 1 – Bonjour Paris! (S. 159–161)
+Paris|Hauptstadt Frankreichs||||Das s von Paris spricht man nicht aus.
+la tour Eiffel|der Eiffelturm
+une place|ein Platz||||englisch: place
+un parc|ein Park||||englisch: park
+une station|eine Station; eine Haltestelle|une station de métro|eine Metro-Station||Das zweite t in station spricht man wie [s].
+le métro|die Metro; die U-Bahn
+une rue|eine Straße|une rue à Paris|eine Straße in Paris
+un café|ein Café
+un quartier|ein Stadtviertel||||Das qu spricht man wie [k].
+cool (fam.)|cool (ugs.)
+Où est …?|Wo ist …?|Où est Max? Où est Lola?|Wo ist Max? Wo ist Lola?
+on est|man ist; wir sind (ugs.)|On est là, maman!|Wir sind da, Mama!||on heißt „man“, umgangssprachlich auch „wir“.
+là|da; dort
+maman (f.)|Mama; Mutti
+madame …|Frau …|Bonjour madame!|Guten Tag! (zu einer Frau)||„Bonjour madame“ ist höflicher als ein einfaches „Bonjour“.
+Attention!|Achtung!; Vorsicht!
+Pardon.|Verzeihung.; Entschuldigung.||||Als Frage bedeutet „Pardon?“ auch „Wie bitte?“.
+je suis|ich bin|Je suis une amie.|Ich bin eine Freundin.
+un ami / une amie|ein Freund / eine Freundin|Je suis une amie d'Elsa.|Ich bin eine Freundin von Elsa.
+de / d'|aus; von||||Beginnt das nächste Wort mit Vokal (a, e, i, o, u), wird de zu d' (Apostrophierung).
+un voisin / une voisine|ein Nachbar / eine Nachbarin|Safia est une voisine de Max et Lola.|Safia ist eine Nachbarin von Max und Lola.
+tu es|du bist|Tu es où, Merlin? Ah, tu es là!|Wo bist du, Merlin? Ah, da bist du!
+un chat|eine Katze|Oh, un chat! Il est sympa!|Oh, eine Katze! Die ist aber nett!||ch spricht man wie „sch“ in „schön“.
+il est|er ist
+sympa (fam.)|nett; toll
+on fait un tour (fam.)|wir drehen eine Runde|On fait un tour?|Drehen wir eine Runde?||Hebt man am Satzende die Stimme, wird aus einer Aussage eine Frage.
+Viens!|Komm! (Aufforderung)
+d'accord|einverstanden; o.k.|Tu es d'accord? – Oui!|Bist du einverstanden? – Ja!
+papa|Papa||||Die Betonung liegt auf dem zweiten a.
+Regarde!|Schau! (Aufforderung); Sieh mal!
+ici|hier; hierher|C'est bien ici, non?|Das ist gut hier, nicht wahr?
+non|nein
+une question|eine Frage||||englisch: question. Das qu spricht man wie [k].
+une fille|ein Mädchen; eine Tochter
+un copain / une copine (fam.)|ein Freund / eine Freundin (ugs.)||||Das „normale“ Wort ist un ami / une amie.
+une dame|eine Dame; eine Frau
+un monsieur|ein Herr; ein Mann|Bonjour monsieur!|Guten Tag! (zu einem Mann)
+un garçon|ein Junge|Voilà un garçon. Il est de Nice.|Da ist ein Junge. Er ist aus Nizza.
+Allez!|Los! (Aufforderung)
+il|er|Voilà un garçon. Il est de Nice.|Da ist ein Junge. Er ist aus Nizza.
+elle|sie|Voilà une fille. Elle est de Nice.|Da ist ein Mädchen. Sie ist aus Nizza.
+un perroquet|ein Papagei|Arthur est un perroquet.|Arthur ist ein Papagei.
+être|sein|Max et Lola sont à Paris.|Max und Lola sind in Paris.|je suis, tu es, il/elle/on est, nous sommes, vous êtes, ils/elles sont|vous steht auch für die höfliche Anrede („Sie“).
+avec|mit
+dans|in|Ils sont dans le parc.|Sie sind im Park.
+Tiens!|Sieh mal da!
+C'est quoi, ça? (fam.)|Was ist (denn) das?
+ça|das
+un portable|ein Handy; ein Mobiltelefon
+mais|aber
+C'est qui? (fam.)|Wer ist das?|C'est qui? – C'est Arthur.|Wer ist das? – Das ist Arthur.
+mamie (fam.)|Omi (ugs.)|Arthur est le perroquet de mamie.|Arthur ist der Papagei von Omi.
+super (fam.)|toll (ugs.); super (ugs.)|Il est super.|Er ist super.
+J'ai douze ans.|Ich bin zwölf (Jahre alt).|Je suis Lola. J'ai 12 ans.|Ich bin Lola. Ich bin 12.
+un frère|ein Bruder|Max est le frère de Lola.|Max ist Lolas Bruder.
+une sœur|eine Schwester|Nous sommes frère et sœur.|Wir sind Geschwister.
+Il/Elle a onze ans.|Er/Sie ist 11 (Jahre alt).|Jules a onze ans.|Jules ist elf.
+aussi|auch|Moi aussi!|Ich auch!
+alors|nun; jetzt; dann|Alors, à bientôt!|Na dann bis bald!
+déjà|schon|Nous sommes déjà là.|Wir sind schon da.
+pour|für|C'est une copine pour toi.|Das ist eine Freundin für dich.
+ce sont|das sind|Voilà un garçon et une fille. Ce sont Jules et Zoé.|Da ist ein Junge und ein Mädchen. Das sind Jules und Zoé.
+une réponse|eine Antwort||||Gegenteil: une question
+Coucou!|Kuckuck!; Hallo!|Un, deux, trois, coucou, c'est moi!|Eins, zwei, drei, Kuckuck! Ich bin's!
+
+@fr|fr-u1z|Unité 1 – Zahlen 0 bis 14 (S. 161)
+zéro|null (0)
+un|eins (1)
+deux|zwei (2)
+trois|drei (3)
+quatre|vier (4)
+cinq|fünf (5)
+six|sechs (6)
+sept|sieben (7)
+huit|acht (8)
+neuf|neun (9)
+dix|zehn (10)
+onze|elf (11)
+douze|zwölf (12)
+treize|dreizehn (13)
+quatorze|vierzehn (14)
+
+@fr|fr-u2|Unité 2 – Les copains et les activités (S. 163–164)
+une activité|eine Freizeitbeschäftigung; eine Aktivität
+aimer qn/qc|jdn./etw. lieben; jemanden/etwas mögen|J'aime le sport.|Ich mag Sport.||qn = quelqu'un = jemand, qc = quelque chose = etwas
+le sport|der Sport
+la danse|der Tanz; das Tanzen|Tu aimes aussi la danse?|Magst du auch Tanzen?||englisch: dance
+une chanson|ein Lied|J'aime les chats et les chansons de Tal.|Ich mag Katzen und die Lieder von Tal.|Plural: des chansons|Die meisten Nomen bekommen im Plural ein -s. Man spricht es aber nicht aus.
+adorer qn/qc|jdn./etw. sehr gern mögen|J'adore le foot.|Ich mag Fußball sehr gern.
+un jeu vidéo / des jeux vidéo|ein Computerspiel / Computerspiele|Tu aimes les jeux vidéo? – Oui!|Magst du Computerspiele? – Ja!|Plural: des jeux vidéo|jeu bekommt im Plural ein -x. Man schreibt es, spricht es aber nicht.
+détester qn/qc|jdn./etw. verabscheuen; etw. überhaupt nicht mögen|Moi, je déteste les jeux vidéo.|Ich mag Computerspiele überhaupt nicht!||J'aime les chats. J'adore le sport. Je déteste la danse.
+la natation|das Schwimmen|Tu aimes la natation?|Magst du Schwimmen?
+C'est nul! (fam.)|Das ist blöd! (ugs.)|Non, la natation, c'est nul.|Nein, Schwimmen ist blöd.
+un livre|ein Buch|Et les livres? Tu aimes les livres?|Und Bücher? Magst du Bücher?
+le théâtre|das Theater|Oui, j'aime les livres et le théâtre aussi.|Ja, ich mag Bücher und das Theater auch.
+le ping-pong|das Tischtennis
+la musique|die Musik|Tu aimes la musique de Louane?|Magst du die Musik von Louane?
+l'escalade (f.)|das Klettern
+le foot|der Fußball (als Sportart)
+chez qn|bei jdm.|Nous sommes chez Max et Lola.|Wir sind bei Max und Lola.
+écouter qn/qc|jdm. zuhören; etw. anhören|Lola écoute une chanson.|Lola hört ein Lied an.
+entrer|eintreten; hereinkommen|Max entre.|Max kommt herein.
+le silence|die Ruhe; die Stille||||englisch: silence
+s'il te plaît|bitte (wenn man jemanden duzt)|Lola, silence, s'il te plaît!|Lola, Ruhe, bitte!
+s'il vous plaît|bitte (wenn man mehrere Personen anspricht oder jemanden siezt)|Max et Lola, silence, s'il vous plaît.|Max und Lola, Ruhe bitte!
+travailler|arbeiten|Je travaille.|Ich arbeite.
+danser|tanzen||||Wortfamilie: la danse (der Tanz)
+en silence|still; ohne Lärm zu machen
+un casque|ein Kopfhörer
+tard|spät
+plus tard|später
+une chambre|ein (Schlaf-)Zimmer|Lola entre dans la chambre de Max.|Lola kommt in Max' Zimmer herein.
+jouer|spielen|Tu travailles? – Non, je joue.|Arbeitest du? – Nein, ich spiele.||Wortfamilie: un jeu (ein Spiel)
+regarder qn/qc|jdn./etw. ansehen; etw. betrachten|Regarde!|Sieh mal!
+un match|ein Spiel; ein Wettkampf|On regarde le match de foot?|Sehen wir das Fußballspiel an?
+Ah, bon?|Ach ja?; Wirklich?
+ensemble|gemeinsam; zusammen|Nous regardons le match ensemble.|Wir schauen zusammen das Spiel an.
+un but|ein Ziel; ein Tor (beim Ballspiel)
+chanter|singen|||je chante, tu chantes, il/elle/on chante, nous chantons, vous chantez, ils/elles chantent|chanter ist ein regelmäßiges Verb auf -er. Von den Endungen spricht man nur -ons und -ez aus.
+
+# ---------------- ENGLISCH ----------------
+@en|en-u1|Unit 1 (S. 219–220)
+to let sb down|jmdn. im Stich lassen; jmdn. enttäuschen|You really let me down when you said "I can come to your birthday party", and then you didn't come.||let – let – let
+definitely|bestimmt; definitiv; eindeutig|Ruby, do you want a pink schoolbag? – No, definitely not.
+decision|Entscheidung|Why do you think that was the wrong decision?|||Wortfamilie: decision → to decide
+to set up|einrichten; aufbauen|You can set up your things for the flea market over there on the table.||set up – set up – set up
+as|wie|Ruby watched the boys as they came into the room.||||en:as1
+heavy|schwer; stark|I can't carry this box – it's too heavy.
+to wave|winken; schwenken|The film star is waving to the cameras.
+to freeze|erstarren|||freeze – froze – frozen
+awkward|peinlich; ungünstig; ungeschickt; unbeholfen; unangenehm|I often feel awkward in a group if I don't know anybody.
+What's the matter?|Was ist los?; Was hast du?|You look sad. What's the matter?
+to break the silence|das Schweigen brechen|Nobody said a word. It was awkward. After a few minutes, Ty broke the silence.
+to break|brechen; zerbrechen|I broke my leg when I went skating.||break – broke – broken
+to rub|reiben|My dad always rubs his hands before he starts work.
+to explain|erklären|Can you explain your favourite German meal in English?
+Stupid me!|Bin ich blöd!|Where are my glasses? – On your head, Lily. – Oh, stupid me!
+to disappear|verschwinden|When something is really awkward, you just want to disappear.
+could|konnte; konntest; konntet; konnten|My best friend couldn't come to my party because she was on holiday.||can – could
+disappointed|enttäuscht|When my best friend said bad things about me, I was very disappointed in her.
+to steal|stehlen|The dog stole the sausage and sat under the table.||steal – stole – stolen
+to turn|drehen; (sich) umdrehen|I turned to look for my dog.
+each other|einander; sich; sich gegenseitig|Lily, Sophie: I'm trying to take your photo so don't look at each other, look at ME! – OK Mum, sorry.
+movie (AE)|Film|Lots of people go to Hollywood because they want to become a movie star.|||movie (amerikanisches Englisch) = film (britisches Englisch)
+one day|eines Tages|My cousin wants to be a famous film star one day.
+as|während; indem|"Sorry, I'm very busy," Ryan said as he turned to leave.||||en:as2
+to roll|rollen|The ball rolled down the street and Sherlock ran after it.
+to pose|posieren
+
+@en|en-u1f|Unit 1 – Feelings (S. 220)
+brave|mutig; tapfer
+crazy|verrückt
+excited|aufgeregt
+happy|glücklich
+impressed|beeindruckt
+lucky|glücklich (Glück habend)
+surprised|überrascht
+confident|selbstbewusst
+aggressive|aggressiv
+angry|wütend; verärgert
+bored|gelangweilt
+confused|verwirrt
+embarrassed|verlegen
+nervous|nervös
+sad|traurig
+shocked|geschockt
+helpless|hilflos
+hurt|verletzt
+lonely|einsam
+shy|schüchtern
+terrible|schrecklich
+terrified|erschrocken; verängstigt
+unhappy|unglücklich
+upset|aufgebracht; bestürzt
+
+@en|en-u1c|Unit 1 – Check-out (S. 220–221)
+ancestor|Vorfahr/-in; Ahn/-in|My ancestors came from Italy long ago. Where are your ancestors from?
+great-grandfather|Urgroßvater
+rich|reich|Sorry, Lily, those shoes are too expensive – we aren't rich, you know.|||Gegenteil: rich ↔ poor
+great-grandmother|Urgroßmutter
+university|Universität|What do you want to do after school? – I'd like to go to university.
+firewood|Brennholz
+slate|Schiefertafel
+young|jung|My sister is very young. She's only one year old.|||Gegenteil: young ↔ old
+board|Tafel; Brett|Write your name on the board, please.
+exercise|Übung; Aufgabe|We're on page 19, exercise 6.
+race|Wettlauf; Rennen|Can I join the bike club, Mum? They have cool races at the weekends!
+to travel|fahren; reisen
+suddenly|plötzlich; auf einmal
+
+@en|en-ms|Media smart (S. 221–223)
+to search for|suchen (nach)|What are you searching for? – I'm looking for the website of the new bike shop.|||to search for = to look for
+where to …|wo man … kann/soll|Right or left? I don't know where to go.
+search engine|Suchmaschine|Search engines help you to find information online.
+result|Ergebnis; Resultat|So, what are your search results for cool party decorations?
+those|diese dort; jene||||this → these, that → those
+to filter|filtern|You filter information to get to the important information.
+rating|Kritik; Bewertung|I always look at the ratings before I watch a film. – Not me. I don't want to know what other people say.
+user|Benutzer/-in|This app has more than ten million users!|||Wortfamilie: user → to use
+review|Kritik|After the new musical's first night, there were lots of reviews in all the newspapers.
+reviewer|Kritiker/-in|What did the reviewers say about the musical?
+topic|Thema|What's the topic of today's discussion in class? I can't remember.
+travel|(das) Reisen; Reise-|I'd like to go to Germany. Do you have any travel tips for me?
+awful|schrecklich; furchtbar|The reviews of the new musical were awful! The singers were really bad.
+awesome|super; spitze|The reviews were awful, but I thought the musical was awesome!|||awesome = great; Gegenteil: awesome ↔ awful
+to enter|eingeben|Enter the right words and complete the text.
+key word|Stichwort; Schlüsselbegriff|Don't write a sentence, just put in a few key words, that's enough.
+pretty|hübsch|Your necklace is really pretty. Where did you get it?
+tea|Tee||||In Großbritannien wird man als Gast fast immer gefragt, ob man „a cup of tea“ möchte. Tee ist das Nationalgetränk.
+to think of|(sich) ausdenken; sich etwas einfallen lassen|Not football again, Karam! Can you think of other things to do at the weekend?||think – thought – thought
+kind|Art; Sorte|What kind of music do you like?
+owner|Besitzer/-in|Excuse me, do you work at the new café with the cool cupcakes? – Yes, I'm the owner.|||Wortfamilie: owner → own
+menu|Speisekarte|Chips are almost always on the menu at fast-food restaurants.
+fan|Fächer
+to offer|anbieten
+admission|Eintritt
+child|Kind|||child – children|Achtung Aussprache beim Plural: children ['tʃɪldrən]
+booking|Buchung; Reservierung
+outdoor|Freiluft-; Outdoor-|Football is usually an outdoor sport.
+
+@en|en-mso|Media smart – Going online (S. 222)
+devices|Geräte||||z. B. computer, laptop, PC, smartphone, tablet
+headphones|Kopfhörer
+keyboard|Tastatur
+microphone|Mikrofon
+profile|Profil
+screen|Bildschirm
+search results|Suchergebnisse
+website|Website; Homepage
+email|E-Mail
+message|Nachricht
+platform|Plattform
+social media|soziale Medien
+social network|soziales Netzwerk
+to chat|chatten
+to click (on)|klicken (auf)
+to connect|verbinden
+to create|erzeugen
+to delete|löschen
+to download|herunterladen
+to upload|hochladen
+to print|(aus)drucken
+to research|recherchieren
+to scroll|scrollen
+to search|suchen
+to send|schicken|||send – sent – sent
+to share|teilen
+to stream|streamen
+to turn off|ausmachen
+to turn on|anmachen
+to type|tippen
+
+@en|en-ac1|Across cultures 1 – London (S. 223–224)
+look|Blick|Where's our hotel? – Let's have a look at the map.|||Wortfamilie: look → to look
+city|Stadt; Großstadt|I like big cities with all the people and interesting things to see and do.||Plural: cities
+famous|berühmt|I want to be famous. I want to be a star.
+sight|Sehenswürdigkeit|How many famous London sights can we see in one day?|||A sight is an interesting thing to see in a city.
+attraction|Attraktion; Sehenswürdigkeit|The London Eye is one of the city's most popular attractions.
+business|Geschäft; Business|Cities like London and New York are important centres of business.
+capital (city)|Hauptstadt|London is the capital of England and the UK.
+century|Jahrhundert|We live in the 21st century.||Plural: centuries
+culture|Kultur|The people in London come from many different countries, so there are many different cultures there too.
+politics|Politik|London is the capital of the UK, so it is the centre of British politics.
+international|international|London, Paris or Berlin are so international because people from many countries live there, and also because so many tourists like to visit.
+neighbourhood|Nachbarschaft; Viertel|I like our neighbourhood because my cousins live here too.|||Wortfamilie: neighbourhood → neighbour
+to name|nennen; benennen|Can you name all the London airports?|||Wortfamilie: to name → name
+feature|Eigenschaft; Merkmal|Our presentation is too boring, we need to find a special feature for it.
+fact|Fakt; Tatsache|I know a lot of facts about London. For example, Brixton is a neighbourhood there.
+originally|ursprünglich|My grandma lives in Hamburg, but she's originally from Poland.
+Roman|Römer/-in; römisch||||Vor 2000 Jahren war Latein die gemeinsame Sprache (lingua franca) in den römischen Teilen Europas, Asiens und Afrikas. Heute ist es Englisch.
+out of|von; aus … heraus|Out of all the T-shirts in this shop, I only like two of them.
+bell|Glocke|How many bells does Big Ben have?
+most-visited|der/die/das am häufigsten besuchte|What's the most-visited German city? – Maybe Munich, or Berlin?
+overnight|über Nacht|My grandparents always stay overnight when they visit us.
+stay|Aufenthalt|We visited all the sights during our two-week stay in London.|||Wortfamilie: stay → to stay
+tower|Turm|One of Berlin's most famous sights is the TV tower.
+region|Region; Gegend|Finn, what region in Germany are you from? – I'm from the Black Forest region.
+the Tube|die Londoner U-Bahn|Let's take the Tube to the zoo in Regent's Park.
+teenager|Teenager; Jugendliche/-r
+source|Quelle
+festival|Festival; Fest
+Londoner|Londoner/-in
+themselves|selber; (sie/sich) selbst
+</script>
+
+<script>
+'use strict';
+const APP_VERSION = '2026-12-07';
+/* ---------- Hilfsfunktionen ---------- */
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const pad = n => String(n).padStart(2, '0');
+const ds = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const today = () => ds(new Date());
+const parseD = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const addDays = (s, n) => { const d = parseD(s); d.setDate(d.getDate()+n); return ds(d); };
+const daysBetween = (a, b) => Math.round((parseD(b) - parseD(a)) / 864e5);
+const weekStart = s => addDays(s, -((parseD(s).getDay()+6) % 7));
+const mmss = sec => `${Math.floor(sec/60)}:${pad(sec%60)}`;
+const shuffle = a => { a = a.slice(); for (let i = a.length-1; i > 0; i--) { const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; };
+const fmtDate = (s, opt) => parseD(s).toLocaleDateString('de-DE', opt || {weekday:'short', day:'numeric', month:'short'});
+const fmtTime = ms => ms ? new Date(ms).toLocaleString('de-DE', {day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit'}) : '–';
+const rnd = a => a[Math.floor(Math.random() * a.length)];
+const isNight = () => { const h = new Date().getHours(); return h >= 21 || h < 6; };
+function lev(a, b) {
+  if (Math.abs(a.length - b.length) > 2) return 9;
+  const m = []; for (let i = 0; i <= a.length; i++) { m[i] = [i]; }
+  for (let j = 1; j <= b.length; j++) m[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+    m[i][j] = Math.min(m[i-1][j]+1, m[i][j-1]+1, m[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+  return m[a.length][b.length];
+}
+
+const LANG = { en: {name:'Englisch', flag:'🇬🇧', short:'EN'}, fr: {name:'Französisch', flag:'🇫🇷', short:'FR'} };
+const MODES = { card: {label:'Karteikarte', icon:'🃏'}, type: {label:'Schreiben', icon:'⌨️'}, cloze: {label:'Lückentext', icon:'🧩'}, forms: {label:'Formen', icon:'🔁'} };
+const INTERVAL = [0, 1, 2, 4, 7, 14];   // Tage bis zur nächsten Abfrage je Fach
+const ACCENTS = ['é','è','ê','ë','à','â','ç','î','ï','ô','û','ù','œ','’'];
+const WATER_GOAL = 20, PLAY_GOAL = 3, COMBO = 5;   // richtige Antworten / Spielrunden / Treffer am Stück
+
+/* ---------- Katze: Fell, Sachen, Sprüche ---------- */
+const FURS = {
+  orange:  { name: 'Orange getigert', c: '#f4a54a', d: '#cf7a28', b: '#fde8cc', stripes: true,  eye: '#6fbf5e' },
+  grau:    { name: 'Grau',            c: '#a7b0bb', d: '#727c88', b: '#edf0f3', stripes: false, eye: '#e9b83a' },
+  schwarz: { name: 'Schwarz',         c: '#3d3d47', d: '#22222a', b: '#585864', stripes: false, eye: '#f0cc3d', dark: true },
+  weiss:   { name: 'Weiß',            c: '#f7f4ef', d: '#cfc6b8', b: '#ffffff', stripes: false, eye: '#58a8e8' },
+  braun:   { name: 'Braun getigert',  c: '#b98a5e', d: '#83593a', b: '#efdcc4', stripes: true,  eye: '#7dbb5a' },
+};
+const ITEMS = [
+  { id: 'bow',     at: 1,  slot: 'earl', icon: '🎀', name: 'Rosa Schleife' },
+  { id: 'collar',  at: 3,  slot: 'neck', icon: '🔔', name: 'Glöckchen-Halsband' },
+  { id: 'flower',  at: 5,  slot: 'earr', icon: '🌼', name: 'Gänseblümchen' },
+  { id: 'scarf',   at: 8,  slot: 'neck', icon: '🧣', name: 'Kuschelschal' },
+  { id: 'glasses', at: 12, slot: 'eyes', icon: '🕶️', name: 'Sonnenbrille' },
+  { id: 'cushion', at: 16, slot: 'room', icon: '🛋️', name: 'Samtkissen' },
+  { id: 'hat',     at: 22, slot: 'head', icon: '🪄', name: 'Zauberhut' },
+  { id: 'crown',   at: 30, slot: 'head', icon: '👑', name: 'Krone' },
+];
+const STAGES = [[0, 'Baby-Kätzchen', .8], [5, 'Kätzchen', .87], [15, 'Junge Katze', .94], [40, 'Große Katze', 1]];
+const SAY = {
+  hungry: ['Miau! Ich hab Hunger … 🥺', 'Mein Napf ist leer. Lernen wir zusammen?', 'Miauuu! Fütterst du mich? Bitte bitte!', 'Mein Bauch knurrt … ein paar Vokabeln?'],
+  nightHungry: ['Es ist schon spät … aber ich hab noch Hunger! 🥺', 'Ein kleines Häppchen vorm Schlafen? 🌙'],
+  some: ['Mmmh, schon was im Bauch! Noch ein bisschen mehr?', 'Lecker! Noch ein paar Minuten, dann bin ich satt.', 'Weiter so! Mein Napf wird voller! 🐟'],
+  happy: ['Ich bin satt und glücklich! 😸', 'Du bist die Beste, {owner}!', 'Schnurrrr … danke fürs Füttern!', 'Satt! Jetzt noch ein bisschen spielen? 🧶'],
+  love: ['Satt, getrunken UND gespielt – perfekter Tag! 💕', '{owner}, ich hab dich lieb! 💕', 'Bester Tag überhaupt! 😻'],
+  sleepy: ['Zzz … gute Nacht, {owner} …', 'Ich träume von Fischen … 🐟', 'Schnarch … satt und müde … 💤'],
+  sad: ['Da bist du ja wieder … ich hab dich vermisst. 😿', 'Mein Bauch knurrt seit Tagen … fütterst du mich?'],
+  excited: ['{owner}! Da bist du ja! 😻', 'Juhu, {owner} ist da!', 'Miau! Hallo {owner}! Spielen wir?'],
+  missed: ['{owner}!! Ich hab dich sooo vermisst! 😻', 'Endlich bist du wieder da, {owner}! 💕'],
+  pet: ['Schnurrrr … 💕', 'Hihi, das kitzelt!', 'Mehr kraulen! 😽', 'Prrrr … prrrr …', 'Hinterm Ohr, bitte! 😺'],
+  eat: ['Mmmh, lecker! Danke! 🐟', 'Nom nom nom …', 'Das war gut! 😋', 'Mampf! Mehr davon!'],
+  ok: ['Nom!', 'Lecker!', 'Super!', 'Jaaa!', 'Miau! 💕', 'Toll!'],
+  bad: ['Hm? 🤔', 'Macht nix!', 'Gleich nochmal!'],
+  mid: ['Fast!', 'Knapp!'],
+  play: ['Wollknäuel! 🧶', 'Fang mich!', 'Juhuu, spielen!'],
+};
+
+/* ---------- Vokabeln einlesen ---------- */
+const UNITS = [], CARDS = [], BYID = {};
+(function parse() {
+  let unit = null;
+  for (const raw of $('#vokabeln').textContent.split('\n')) {
+    const line = raw.trim();
+    if (!line || line.startsWith('#')) continue;
+    if (line.startsWith('@')) {
+      const [lang, id, title] = line.slice(1).split('|').map(s => s.trim());
+      unit = { lang, id, title, cards: [] }; UNITS.push(unit); continue;
+    }
+    if (!unit) continue;
+    const p = line.split('|').map(s => s.trim());
+    const c = { lang: unit.lang, unit: unit.id, q: p[0], a: p[1] || '', ex: p[2] || '', exd: p[3] || '', f: p[4] || '', n: p[5] || '' };
+    c.id = p[6] || (c.lang + ':' + c.q);
+    if (BYID[c.id]) c.id += ':' + unit.id;
+    BYID[c.id] = c; unit.cards.push(c); CARDS.push(c);
+  }
+})();
+const unitOf = id => UNITS.find(u => u.id === id);
+
+/* =====================================================================
+   SPEICHER
+   Der Lernstand liegt doppelt im Browser: localStorage (schnell) und
+   IndexedDB (zweiter Speicher + automatische Tageskopien der letzten 14 Tage).
+   Beim Start werden beide zusammengeführt. Sicherungen können als Datei,
+   Code oder Link geteilt und wieder eingelesen werden. Beim Einlesen wird
+   zusammengeführt: von jedem Wort und jedem Tag bleibt der beste Stand.
+   ===================================================================== */
+const KEY = 'vokabeltrainer-eleonora-v1';
+const IDB_NAME = 'vokabeltrainer-eleonora';
+let storageOK = true, S, idb = null, persisted = null, lsHadData = false;
+function defState() {
+  return { v: 2, rev: 0, savedAt: 0, cards: {}, days: {}, log: [], lastBackup: null,
+           set: { goal: 10, lang: 'en', mode: 'card', dir: 'f2d', units: { en: [], fr: [] }, known: [] },
+           cat: { adopted: null, name: 'Mimi', fur: 'orange', owner: 'Eleonora', wear: [], got: [], freezes: 0, fzCheck: null, lastVisit: null } };
+}
+function fixState() {
+  const d = defState();
+  if (!S || typeof S !== 'object') S = d;
+  S.cards = S.cards && typeof S.cards === 'object' ? S.cards : {};
+  S.days = S.days && typeof S.days === 'object' ? S.days : {};
+  S.log = Array.isArray(S.log) ? S.log : [];
+  S.set = Object.assign(d.set, S.set || {});
+  S.set.units = Object.assign({ en: [], fr: [] }, S.set.units || {});
+  S.set.known = Array.isArray(S.set.known) ? S.set.known : [];
+  S.cat = Object.assign(d.cat, S.cat || {});
+  if (!Array.isArray(S.cat.wear)) S.cat.wear = [];
+  if (!Array.isArray(S.cat.got)) S.cat.got = [];
+  if (!FURS[S.cat.fur]) S.cat.fur = 'orange';
+  S.v = 2;
+  const ids = new Set(UNITS.map(u => u.id));
+  for (const l of ['en','fr']) S.set.units[l] = S.set.units[l].filter(id => ids.has(id));
+  for (const u of UNITS) if (!S.set.known.includes(u.id)) {   // neue Einheiten automatisch auswählen
+    S.set.known.push(u.id);
+    if (!S.set.units[u.lang].includes(u.id)) S.set.units[u.lang].push(u.id);
+  }
+}
+function hasProgress(st) {
+  return !!st && (Object.keys(st.cards || {}).length > 0 || Object.values(st.days || {}).some(d => d && (d.sec > 0 || d.n > 0)));
+}
+function stats(st) {
+  const cards = st.cards || {}, days = st.days || {};
+  const act = Object.keys(days).filter(k => days[k] && (days[k].sec > 0 || days[k].n > 0));
+  return {
+    words: Object.entries(cards).filter(([k, p]) => !k.includes('#') && p && p.box > 0).length,
+    days: act.length,
+    min: Math.round(act.reduce((s, k) => s + (days[k].sec || 0), 0) / 60),
+    saved: st.exportedAt || st.savedAt || 0,
+    cat: st.cat && st.cat.adopted ? st.cat.name : '–',
+  };
+}
+/* --- Zusammenführen: a hat Vorrang bei Einstellungen, sonst gewinnt der bessere Stand --- */
+function cardNewer(x, y) {
+  const tx = x.t || 0, ty = y.t || 0;
+  if (tx && ty && tx !== ty) return tx > ty;
+  const lx = x.last || '', ly = y.last || '';
+  if (lx !== ly) return lx > ly;
+  return (x.ok || 0) + (x.bad || 0) > (y.ok || 0) + (y.bad || 0);
+}
+const dayWeight = r => r ? (r.sec || 0) * 10 + (r.n || 0) + (r.frozen ? .5 : 0) : -1;
+function mergeStates(a, b) {
+  const out = JSON.parse(JSON.stringify(a || {}));
+  if (!b || typeof b !== 'object') return out;
+  out.cards = out.cards || {}; out.days = out.days || {};
+  for (const [k, pb] of Object.entries(b.cards || {})) { const pa = out.cards[k]; if (pb && (!pa || cardNewer(pb, pa))) out.cards[k] = pb; }
+  for (const [d, rb] of Object.entries(b.days || {})) { if (dayWeight(rb) > dayWeight(out.days[d])) out.days[d] = rb; }
+  const lg = new Map();
+  for (const l of [...(out.log || []), ...(b.log || [])]) {
+    if (!l || !l.d) continue;
+    const k = [l.d, l.start, l.lang, l.mode].join('|'), o = lg.get(k);
+    if (!o || (l.sec || 0) > (o.sec || 0)) lg.set(k, l);
+  }
+  out.log = [...lg.values()].sort((x, y) => (x.d + x.start).localeCompare(y.d + y.start));
+  if (b.lastBackup && (!out.lastBackup || b.lastBackup > out.lastBackup)) out.lastBackup = b.lastBackup;
+  if (b.set && Array.isArray(b.set.known)) { out.set = out.set || {}; out.set.known = [...new Set([...(out.set.known || []), ...b.set.known])]; }
+  if (b.cat) {
+    const ca = out.cat = out.cat || {}, cb = b.cat;
+    if (!ca.adopted && cb.adopted) Object.assign(ca, { adopted: cb.adopted, name: cb.name, fur: cb.fur, owner: cb.owner, wear: cb.wear || [] });
+    else if (ca.adopted && cb.adopted && cb.adopted < ca.adopted) ca.adopted = cb.adopted;
+    ca.got = [...new Set([...(ca.got || []), ...(cb.got || [])])];
+    ca.freezes = Math.max(ca.freezes || 0, cb.freezes || 0);
+  }
+  return out;
+}
+/* --- IndexedDB (zweiter Speicher) --- */
+function idbOpen() {
+  return new Promise(res => {
+    try {
+      const r = indexedDB.open(IDB_NAME, 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('kv');
+      r.onsuccess = () => res(r.result); r.onerror = () => res(null); r.onblocked = () => res(null);
+    } catch (e) { res(null); }
+  });
+}
+function idbReq(mode, fn) {
+  return new Promise(res => {
+    if (!idb) return res(null);
+    try { const q = fn(idb.transaction('kv', mode).objectStore('kv')); q.onsuccess = () => res(q.result ?? null); q.onerror = () => res(null); }
+    catch (e) { res(null); }
+  });
+}
+const idbGet = k => idbReq('readonly', s => s.get(k));
+const idbPut = (k, v) => idbReq('readwrite', s => s.put(v, k));
+const idbDel = k => idbReq('readwrite', s => s.delete(k));
+const idbKeys = async () => (await idbReq('readonly', s => s.getAllKeys())) || [];
+let idbTimer = null, idbPending = null;
+function flushIdb() {
+  clearTimeout(idbTimer); idbTimer = null;
+  if (!idb || !idbPending) return;
+  const json = idbPending; idbPending = null;
+  idbPut('state', json); idbPut('snap:' + today(), json);
+}
+function save() {
+  S.rev = (S.rev || 0) + 1; S.savedAt = Date.now();
+  const json = JSON.stringify(S);
+  try { localStorage.setItem(KEY, json); storageOK = true; } catch (e) { storageOK = false; }
+  idbPending = json;
+  if (!idbTimer) idbTimer = setTimeout(flushIdb, 400);
+}
+async function snapshotPre() { if (idb) await idbPut('pre:' + Date.now(), JSON.stringify(S)); }
+function load() {
+  let raw = null;
+  try { raw = localStorage.getItem(KEY); } catch (e) { storageOK = false; }
+  lsHadData = !!raw;
+  try { S = raw ? JSON.parse(raw) : defState(); } catch (e) { S = defState(); lsHadData = false; }
+  fixState();
+}
+async function initStorage() {
+  idb = await idbOpen();
+  if (idb) {
+    let other = null;
+    try { const raw = await idbGet('state'); other = raw ? JSON.parse(raw) : null; } catch (e) { other = null; }
+    if (other && typeof other === 'object' && other.cards && other.days) {
+      const had = hasProgress(S);
+      S = (other.savedAt || 0) > (S.savedAt || 0) ? mergeStates(other, S) : mergeStates(S, other);
+      fixState();
+      if (!had && hasProgress(S)) { toast('Lernstand aus dem Zweitspeicher wiederhergestellt ✓'); render(); }
+    }
+    save(); flushIdb();
+    const keys = await idbKeys();
+    const snaps = keys.filter(k => String(k).startsWith('snap:')).sort(), pres = keys.filter(k => String(k).startsWith('pre:')).sort((a, b) => +a.slice(4) - +b.slice(4));
+    snaps.slice(0, Math.max(0, snaps.length - 14)).forEach(idbDel);
+    pres.slice(0, Math.max(0, pres.length - 6)).forEach(idbDel);
+  }
+  try { if (navigator.storage && navigator.storage.persisted) persisted = await navigator.storage.persisted(); } catch (e) {}
+  // Sicherungs-Link geöffnet? (…#lernstand=CODE)
+  const m = location.hash.match(/lernstand=([A-Za-z0-9_.-]+)/);
+  if (m) {
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    try { showImport(await unpack(m[1]), 'Aus einem Sicherungs-Link'); }
+    catch (e) { alert('Dieser Sicherungs-Link funktioniert leider nicht (' + e.message + ').'); }
+  }
+}
+function askPersist() {
+  try {
+    if (persisted || !navigator.storage || !navigator.storage.persist) return;
+    navigator.storage.persist().then(p => { persisted = p; }).catch(() => {});
+  } catch (e) {}
+}
+/* --- Sicherung als Datei / Code / Link --- */
+function b64enc(bytes) {
+  let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function b64dec(str) {
+  str = str.replace(/-/g, '+').replace(/_/g, '/'); while (str.length % 4) str += '=';
+  const bin = atob(str), u = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+  return u;
+}
+async function pack(st) {
+  const bytes = new TextEncoder().encode(JSON.stringify(st));
+  if (window.CompressionStream) {
+    try {
+      const s = new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+      return 'ELV1z.' + b64enc(new Uint8Array(await new Response(s).arrayBuffer()));
+    } catch (e) {}
+  }
+  return 'ELV1j.' + b64enc(bytes);
+}
+async function unpack(text) {
+  text = String(text || '').trim();
+  let obj;
+  if (text.startsWith('{')) obj = JSON.parse(text);
+  else {
+    const m = text.match(/ELV1([zj])\.([A-Za-z0-9_-]+)/);
+    if (!m) throw new Error('kein Lernstand-Code gefunden');
+    let bytes = b64dec(m[2]);
+    if (m[1] === 'z') {
+      if (!window.DecompressionStream) throw new Error('dieser Browser ist zu alt');
+      const s = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+      bytes = new Uint8Array(await new Response(s).arrayBuffer());
+    }
+    obj = JSON.parse(new TextDecoder().decode(bytes));
+  }
+  if (!obj || typeof obj !== 'object' || typeof obj.cards !== 'object' || typeof obj.days !== 'object') throw new Error('kein gültiger Lernstand');
+  return obj;
+}
+const isWeb = /^https?:$/.test(location.protocol);
+const baseUrl = () => location.href.split('#')[0];
+const exportObj = () => Object.assign({}, S, { exportedAt: Date.now(), app: APP_VERSION });
+const backupName = () => `vokabel-lernstand-${today()}.json`;
+function needsBackup() {
+  return hasProgress(S) && Object.keys(S.days).length >= 2 && (!S.lastBackup || daysBetween(S.lastBackup, today()) >= 7);
+}
+function markBackup() { S.lastBackup = today(); save(); }
+let bkCode = null;
+async function openBackup() {
+  bkCode = null;
+  openModal(`<div class="big">📤</div><h2>Lernstand sichern</h2>
+    <p>Damit nichts verloren geht – auch nicht bei einer neuen Version, einem neuen Handy oder wenn der Browser aufräumt.</p>
+    ${navigator.share ? `<button class="primary wide" data-act="bk-share">📤 Teilen (WhatsApp, Mail …)</button>` : ''}
+    <button class="${navigator.share ? '' : 'primary '}wide" data-act="bk-file">💾 Als Datei speichern</button>
+    <button class="wide" data-act="bk-copy">📋 Als Code kopieren</button>
+    <button class="ghost wide" data-act="mclose">Abbrechen</button>
+    <p class="muted small">Wiederherstellen: Einstellungen → „Lernstand laden“. Dabei wird zusammengeführt – es geht nie etwas verloren.</p>`);
+  bkCode = await pack(exportObj());
+}
+async function bkShare() {
+  try {
+    const f = new File([JSON.stringify(exportObj())], backupName(), { type: 'application/json' });
+    if (navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f], title: 'Vokabel-Lernstand' });
+    else {
+      const code = bkCode || await pack(exportObj());
+      await navigator.share({ title: 'Vokabel-Lernstand', text: isWeb ? `Lernstand von ${S.cat.owner} wiederherstellen: ${baseUrl()}#lernstand=${code}` : code });
+    }
+    markBackup(); closeModal(); toast('Gesichert ✓'); render();
+  } catch (e) {
+    if (e && e.name === 'AbortError') return;
+    toast('Teilen hat nicht geklappt – versuch „Als Datei speichern“.');
+  }
+}
+function bkFile() {
+  const blob = new Blob([JSON.stringify(exportObj())], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = backupName();
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+  markBackup(); closeModal(); toast('Sicherung gespeichert ✓'); render();
+}
+async function bkCopy() {
+  const code = bkCode || await pack(exportObj());
+  const text = isWeb ? `${baseUrl()}#lernstand=${code}` : code;
+  try {
+    await navigator.clipboard.writeText(text);
+    markBackup(); closeModal(); toast(isWeb ? 'Link kopiert ✓ – z. B. per WhatsApp schicken.' : 'Code kopiert ✓'); render();
+  } catch (e) {
+    openModal(`<h2>📋 Lernstand-Code</h2><p class="small">Alles markieren und kopieren:</p>
+      <textarea class="txt" rows="6" readonly onclick="this.select()">${esc(text)}</textarea>
+      <button class="primary wide" data-act="bk-copied">Habe ich kopiert</button>`);
+  }
+}
+function openRestore() {
+  openModal(`<div class="big">📥</div><h2>Lernstand laden</h2>
+    <button class="primary wide" data-act="rs-file">📁 Sicherungsdatei auswählen</button>
+    <p class="small muted" style="margin-top:16px">… oder einen Lernstand-Code bzw. -Link einfügen:</p>
+    <textarea class="txt" id="rscode" rows="3" placeholder="ELV1…"></textarea>
+    <button class="wide" data-act="rs-code">Prüfen</button>
+    <button class="ghost wide" data-act="mclose">Abbrechen</button>
+    <p class="muted small">Du siehst erst eine Vorschau. Nichts wird überschrieben, ohne dass du es bestätigst.</p>`);
+}
+let pendingImport = null;
+function showImport(st, label) {
+  pendingImport = st;
+  const a = stats(S), b = stats(st);
+  const row = (k, x, y) => `<tr><td>${k}</td><td>${x}</td><td><b>${y}</b></td></tr>`;
+  openModal(`<div class="big">📥</div><h2>Lernstand gefunden</h2><p class="muted small">${esc(label)}</p>
+    <div class="tw"><table class="cmp"><tr><th></th><th>Jetzt hier</th><th>Sicherung</th></tr>
+      ${row('Stand vom', fmtTime(a.saved), fmtTime(b.saved))}
+      ${row('Wörter gelernt', a.words, b.words)}
+      ${row('Lerntage', a.days, b.days)}
+      ${row('Minuten gesamt', a.min, b.min)}
+      ${row('Katze', esc(a.cat), esc(b.cat))}
+    </table></div>
+    <button class="primary wide" data-act="im-merge">✅ Zusammenführen (empfohlen)</button>
+    <button class="wide" data-act="im-replace">Nur die Sicherung verwenden</button>
+    <button class="ghost wide" data-act="mclose">Abbrechen</button>
+    <p class="muted small">Zusammenführen behält von jedem Wort und jedem Tag den besten Stand – es geht nichts verloren. Vorher wird automatisch eine Kopie gespeichert.</p>`);
+}
+async function fillSnaps() {
+  const el = $('#snaps'); if (!el) return;
+  if (!idb) { el.innerHTML = '<p class="muted small">In diesem Browser nicht verfügbar.</p>'; return; }
+  const keys = (await idbKeys()).map(String);
+  const snaps = keys.filter(k => k.startsWith('snap:')).sort().reverse();
+  const pres = keys.filter(k => k.startsWith('pre:')).sort((a, b) => +b.slice(4) - +a.slice(4));
+  const rows = [];
+  for (const k of [...snaps, ...pres]) {
+    let st; try { st = JSON.parse(await idbGet(k)); } catch (e) { continue; }
+    if (!st) continue;
+    const s = stats(st);
+    const label = k.startsWith('snap:') ? `Stand vom ${fmtDate(k.slice(5), { weekday: 'short', day: 'numeric', month: 'short' })}`
+      : `Kopie vor Laden/Zurücksetzen, ${fmtTime(+k.slice(4))}`;
+    rows.push(`<tr><td>${label}<br><span class="muted small">${s.words} Wörter · ${s.days} Lerntage · ${s.min} Min</span></td><td style="text-align:right"><button data-act="snap" data-v="${esc(k)}">Ansehen</button></td></tr>`);
+  }
+  if ($('#snaps')) $('#snaps').innerHTML = rows.length ? `<table>${rows.join('')}</table>` : '<p class="muted small">Noch keine.</p>';
+}
+
+/* ---------- Lernstand ---------- */
+const goalSec = () => Math.max(1, Number(S.set.goal) || 10) * 60;
+const emptyDay = () => ({ sec: 0, n: 0, ok: 0, play: 0, en: {sec:0,n:0,ok:0}, fr: {sec:0,n:0,ok:0} });
+function dayRec(t) {
+  let d = S.days[t];
+  if (!d) d = S.days[t] = emptyDay();
+  if (!d.en) d.en = {sec:0,n:0,ok:0};
+  if (!d.fr) d.fr = {sec:0,n:0,ok:0};
+  d.goal = goalSec();
+  return d;
+}
+function dayStatus(t) {
+  const d = S.days[t];
+  if (!d) return 'none';
+  if (d.sec >= (d.goal || goalSec())) return 'done';
+  if (d.frozen) return 'frozen';
+  return (d.sec > 0 || d.n > 0) ? 'part' : 'none';
+}
+const okDay = t => { const s = dayStatus(t); return s === 'done' || s === 'frozen'; };
+function streak() {
+  let t = today(); if (!okDay(t)) t = addDays(t, -1);
+  let n = 0; while (okDay(t)) { n++; t = addDays(t, -1); }
+  return n;
+}
+const fedDays = () => Object.keys(S.days).filter(d => dayStatus(d) === 'done').length;
+const pkey = (c, mode) => mode === 'cloze' ? c.id + '#c' : mode === 'forms' ? c.id + '#f' : c.id;
+const prog = k => S.cards[k] || { box: 0, ok: 0, bad: 0, due: null };
+function eligible(c, mode) { return mode === 'forms' ? !!c.f : mode === 'cloze' ? !!clozeOf(c) : true; }
+
+/* ---------- Lückentext ---------- */
+const _cz = {};
+function clozeOf(c) { if (!(c.id in _cz)) _cz[c.id] = makeCloze(c); return _cz[c.id]; }
+function makeCloze(c) {
+  if (!c.ex) return null;
+  const core = c.q.replace(/\(.*?\)/g, ' ').split(' / ')[0].replace(/^to\s+/i, '')
+    .replace(/\b(qn\/qc|sb|sth|qn|qc)\b/g, ' ').replace(/^(un|une|le|la|les|des)\s+/i, '').replace(/^l'/i, '')
+    .replace(/[!?.…]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (core.length < 2) return null;
+  const tryRe = pat => {
+    const m = new RegExp(`(^|[^\\p{L}])(${pat})(?![\\p{L}])`, 'iu').exec(c.ex);
+    if (!m) return null;
+    const i = m.index + m[1].length;
+    return { pre: c.ex.slice(0, i), ans: m[2], post: c.ex.slice(i + m[2].length) };
+  };
+  let r = tryRe(escRe(core));
+  if (!r) {
+    const w = core.split(' ')[0];
+    if (w.length >= 4) r = tryRe(escRe(w.slice(0, Math.max(3, w.length - 2))) + '\\p{L}*');
+  }
+  return r;
+}
+
+/* ---------- Antwort prüfen ---------- */
+const noAcc = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '');
+const ABBR = /\b(jdn|jdm|jmdn|jmdm|etw|sb|sth|qn|qc)\b\.?/g;
+function baseNorm(s) {
+  return s.toLowerCase().replace(/[’`´]/g, "'").replace(/œ/g, 'oe').replace(/æ/g, 'ae')
+    .replace(/…|\.\.\./g, ' ').replace(ABBR, ' ').replace(/[!?.,;:¡¿«»"„“”–—\-\/=]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+function variantsOf(s) {
+  const out = new Set();
+  const add = x => { const n = baseNorm(x.replace(/\/-\p{L}+/gu, '')); if (n) out.add(n); };
+  add(s.replace(/\(.*?\)/g, ' '));
+  add(s.replace(/[()]/g, ''));
+  for (const m of s.matchAll(/\((.*?)\)/g)) if (/^\d+$/.test(m[1].trim())) add(m[1]);   // Zahlen: "eins (1)"
+  return out;
+}
+function check(input, target, tl) {
+  const u = baseNorm(input.replace(/[()]/g, ' '));
+  if (!u) return { r: 'bad' };
+  const full = new Set(), part = new Set();
+  const addAll = (set, s) => variantsOf(s).forEach(v => set.add(v));
+  addAll(full, target);
+  const parts = target.split(';');
+  parts.forEach(p => addAll(full, p));
+  parts.forEach(p => { const sl = p.split(' / '); if (sl.length > 1) sl.forEach(x => addAll(tl === 'de' ? full : part, x)); });
+  if (tl === 'en') for (const v of [...full]) if (v.startsWith('to ')) full.add(v.slice(3));
+  if (full.has(u)) return { r: 'ok' };
+  const ua = noAcc(u);
+  if ([...full].some(v => noAcc(v) === ua))
+    return { r: 'mid', msg: tl === 'de' ? 'Fast! Achte auf die Umlaute (ä, ö, ü).' : 'Fast! Achte auf die Akzente.' };
+  if ([...part].some(v => v === u || noAcc(v) === ua)) return { r: 'mid', msg: 'Fast! Vollständig heißt es:' };
+  if (tl === 'fr') {
+    const strip = v => v.replace(/^(un |une |le |la |les |des |l')/, '');
+    for (const v of [...full, ...part]) { const s = strip(v); if (s !== v && (s === u || noAcc(s) === ua)) return { r: 'mid', msg: 'Fast! Denk an den Artikel (un/une, le/la).' }; }
+  }
+  if ([...full].some(v => v.length >= 5 && lev(ua, noAcc(v)) <= 1)) return { r: 'mid', msg: 'Fast! Kleiner Schreibfehler.' };
+  return { r: 'bad' };
+}
+function checkForms(input, target) {
+  const n = s => baseNorm(s.replace(/^Plural:\s*/i, '').replace(/\(.*?\)/g, ' '));
+  const u = n(input), t = n(target);
+  if (!u) return { r: 'bad' };
+  if (u === t) return { r: 'ok' };
+  if (noAcc(u) === noAcc(t)) return { r: 'mid', msg: 'Fast! Achte auf die Akzente.' };
+  if (lev(u, t) <= 2) return { r: 'mid', msg: 'Fast! Kleiner Schreibfehler.' };
+  return { r: 'bad' };
+}
+
+/* ---------- Anzeige-Helfer ---------- */
+function fmtQ(c, text) {
+  let h = esc(text);
+  if (c.lang !== 'fr') return h;
+  if (/^l'/i.test(text) && /\(f\.\)/.test(text)) return `<span class="gf">${h}</span>`;
+  if (/^l'/i.test(text) && /\(m\.\)/.test(text)) return `<span class="gm">${h}</span>`;
+  return h.replace(/(^|\/ )(une|la)( )/g, '$1<span class="gf">$2</span>$3')
+          .replace(/(^|\/ )(un|le)( )/g, '$1<span class="gm">$2</span>$3');
+}
+function ring(frac, size, stroke, inner) {
+  const r = (size - stroke) / 2, C = 2 * Math.PI * r, f = Math.max(0, Math.min(1, frac)), c = size / 2;
+  return `<div class="ringwrap"><svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+    <circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="#e8e4da" stroke-width="${stroke}"/>
+    <circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="${f >= 1 ? 'var(--ok)' : 'var(--accent)'}" stroke-width="${stroke}"
+      stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - f)}" transform="rotate(-90 ${c} ${c})"/>
+    </svg><div class="ringlbl">${inner || ''}</div></div>`;
+}
+const fachBadge = box => box ? `<span class="fach f${box}">${box}</span>` : `<span class="fach">neu</span>`;
+function toast(msg, ms = 2800) {
+  const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
+  document.body.appendChild(t); setTimeout(() => t.remove(), ms);
+}
+function openModal(html) {
+  closeModal();
+  const ov = document.createElement('div'); ov.className = 'overlay'; ov.id = 'mdl';
+  ov.innerHTML = `<div class="modal">${html}</div>`;
+  ov.addEventListener('click', e => { if (e.target === ov) closeModal(); });
+  document.body.appendChild(ov);
+}
+function closeModal() { const m = $('#mdl'); if (m) m.remove(); }
+function boxCounts(lang) {
+  const n = [0,0,0,0,0,0];
+  CARDS.filter(c => c.lang === lang).forEach(c => n[prog(c.id).box || 0]++);
+  return n;
+}
+function boxesHtml(lang) {
+  const n = boxCounts(lang), max = Math.max(1, ...n);
+  const col = ['#c9c4b6','var(--bad)','var(--mid)','#e0b84a','#6cc08b','var(--ok)'];
+  return `<div class="boxes">${n.map((v, i) => `<div class="bx"><b>${v}</b><div class="bar" style="height:${Math.round(v / max * 80)}px;background:${col[i]}"></div>${i ? 'Fach ' + i : 'Neu'}</div>`).join('')}</div>`;
+}
+
+/* =====================================================================
+   KATZE
+   ===================================================================== */
+function needs(t = today()) {
+  const d = S.days[t] || {};
+  return { food: Math.min(1, (d.sec || 0) / goalSec()), water: Math.min(1, (d.ok || 0) / WATER_GOAL), play: Math.min(1, (d.play || 0) / PLAY_GOAL),
+           sec: d.sec || 0, ok: d.ok || 0, pl: d.play || 0 };
+}
+function stage() { const f = fedDays(); let s = STAGES[0]; for (const x of STAGES) if (f >= x[0]) s = x; return s; }
+function lastLearnDay() {
+  const t = today();
+  return Object.keys(S.days).filter(d => d < t && (S.days[d].sec > 0 || S.days[d].n > 0)).sort().pop() || null;
+}
+function catBaseMood() {
+  const n = needs();
+  if (n.food >= 1) { if (isNight()) return 'sleepy'; return n.water >= 1 && n.play >= 1 ? 'love' : 'happy'; }
+  if (n.sec > 0 || n.ok > 0) return 'some';
+  const last = lastLearnDay();
+  if (last && daysBetween(last, today()) >= 3) return 'sad';
+  return 'hungry';
+}
+let catFx = null, catFxTimer = null, sayCache = {};
+const fillName = s => s.replace(/\{owner\}/g, S.cat.owner || 'du').replace(/\{name\}/g, S.cat.name || 'Mimi');
+const pick = key => fillName(rnd(SAY[key]));
+function catSay(key) { if (!sayCache[key]) sayCache[key] = rnd(SAY[key]); return fillName(sayCache[key]); }
+function baseText() {
+  const m = catBaseMood();
+  return catSay(m === 'hungry' && isNight() ? 'nightHungry' : m);
+}
+const fxActive = () => catFx && Date.now() < catFx.until;
+function catInner(kind) {
+  if (kind === 'modal') return catSVG('love', { scale: 1 });
+  const mood = fxActive() ? catFx.mood : (kind === 'mini' ? 'some' : catBaseMood());
+  if (kind === 'mini') return (fxActive() && catFx.text ? `<div class="minisay">${esc(catFx.text)}</div>` : '') + catSVG(mood, { scale: 1 });
+  const text = (fxActive() && catFx.text) || baseText();
+  return `<div class="bubble">${esc(text)}</div>${catSVG(mood, { scale: stage()[2] })}`;
+}
+function refreshCats() { document.querySelectorAll('[data-cat]').forEach(el => { el.innerHTML = catInner(el.dataset.cat); }); }
+/* Katze kurz reagieren lassen (Stimmung + Sprechblase + fliegende Symbole) */
+function catReact(mood, ms, text, parts) {
+  catFx = { mood, text, until: Date.now() + ms };
+  clearTimeout(catFxTimer);
+  catFxTimer = setTimeout(() => { catFx = null; refreshCats(); }, ms);
+  setTimeout(() => { refreshCats(); if (parts) burst(parts); }, 0);
+}
+function burst(parts) {
+  document.querySelectorAll('[data-cat]').forEach(el => {
+    for (let i = 0; i < (el.dataset.cat === 'mini' ? 2 : 5); i++) {
+      const s = document.createElement('span'); s.className = 'pt'; s.textContent = parts[i % parts.length];
+      s.style.setProperty('--dx', (Math.random() * 120 - 60) + 'px'); s.style.animationDelay = (i * .12) + 's';
+      el.appendChild(s); setTimeout(() => s.remove(), 1800);
+    }
+  });
+}
+function greet() {
+  if (!S.cat.adopted) return;
+  const away = S.cat.lastVisit ? daysBetween(S.cat.lastVisit, today()) : 0;
+  const fed = needs().food >= 1;
+  catReact(fed ? 'happy' : 'excited', 4200, away >= 2 ? pick('missed') : fed ? `Schön, dass du nochmal da bist, ${S.cat.owner}! 😸` : pick('excited'), ['💕']);
+  if (S.cat.lastVisit !== today()) { S.cat.lastVisit = today(); save(); }
+}
+function applyFreezes() {
+  if (!S.cat.adopted) return 0;
+  const y = addDays(today(), -1);
+  if (!S.cat.fzCheck) { S.cat.fzCheck = y; return 0; }
+  let x = addDays(S.cat.fzCheck, 1), used = 0, guard = 0;
+  while (x <= y && guard++ < 400) {
+    if (!okDay(x) && okDay(addDays(x, -1)) && S.cat.freezes > 0) {
+      const r = S.days[x] || (S.days[x] = emptyDay());
+      r.frozen = true; r.goal = r.goal || goalSec(); S.cat.freezes--; used++;
+    }
+    x = addDays(x, 1);
+  }
+  S.cat.fzCheck = y;
+  return used;
+}
+
+function catSVG(mood, o = {}) {
+  const F = FURS[o.fur || S.cat.fur] || FURS.orange;
+  const W = new Set(o.wear || S.cat.wear || []);
+  const L = F.dark ? '#e6e6ee' : '#4a3530', WH = F.dark ? '#d5d5de' : '#7a6660';
+  const sc = o.scale || 1;
+  const big = ['excited','hungry','curious','play'].includes(mood);
+  const eyeO = x => `<g class="eye"><ellipse cx="${x}" cy="88" rx="${big ? 9.5 : 8}" ry="${big ? 11 : 9.5}" fill="${F.eye}"/>
+    <ellipse cx="${x}" cy="89" rx="${big ? 6.2 : 4.3}" ry="${big ? 8.6 : 7.6}" fill="#1b1b20"/>
+    <circle cx="${x + 3}" cy="83.5" r="${big ? 3.3 : 2.7}" fill="#fff"/><circle cx="${x - 3}" cy="93" r="1.3" fill="#fff" opacity=".85"/></g>`;
+  const eyeH = x => `<path d="M${x - 8} 91 Q${x} 79 ${x + 8} 91" stroke="${L}" stroke-width="3.6" fill="none" stroke-linecap="round"/>`;
+  const eyeS = x => `<path d="M${x - 8} 88 Q${x} 95 ${x + 8} 88" stroke="${L}" stroke-width="3.2" fill="none" stroke-linecap="round"/>`;
+  const eyes = mood === 'sleepy' ? eyeS(78) + eyeS(122)
+    : ['happy','love','eating','cheer'].includes(mood) ? eyeH(78) + eyeH(122) : eyeO(78) + eyeO(122);
+  const brows = (mood === 'sad' || mood === 'hungry') ? `<path d="M67 75 L86 70 M133 75 L114 70" stroke="${L}" stroke-width="3" stroke-linecap="round" opacity=".7"/>` : '';
+  let mouth;
+  if (['excited','cheer','eating','play'].includes(mood)) mouth = `<path d="M93.5 107 Q100 121 106.5 107 Z" fill="#d6566c" stroke="${L}" stroke-width="1.6" stroke-linejoin="round"/>`;
+  else if (mood === 'hungry') mouth = `<ellipse cx="100" cy="112" rx="4.2" ry="5.2" fill="#d6566c" stroke="${L}" stroke-width="1.6"/>`;
+  else if (mood === 'curious') mouth = `<circle cx="100" cy="112" r="3" fill="${L}"/>`;
+  else if (mood === 'sad') mouth = `<path d="M93 115 Q100 109 107 115" stroke="${L}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+  else mouth = `<path d="M100 106 Q100 112 93.5 113 M100 106 Q100 112 106.5 113" stroke="${L}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+  const heart = (x, y, s, cls) => `<g transform="translate(${x} ${y}) scale(${s})"><path class="float ${cls}" d="M0 4C0-1 7-2 8 3C9-2 16-1 16 4C16 10 8 14 8 16C8 14 0 10 0 4Z" fill="#ff6b8b"/></g>`;
+  let extra = '';
+  if (mood === 'love') extra = heart(146, 34, 1.3, '') + heart(36, 46, 1, 'd2');
+  if (mood === 'sleepy') extra = `<g transform="translate(142 44)"><text class="float" font-size="22" font-weight="800" fill="#8a94d8" font-family="system-ui,sans-serif">z</text></g><g transform="translate(158 28)"><text class="float d2" font-size="16" font-weight="800" fill="#8a94d8" font-family="system-ui,sans-serif">z</text></g>`;
+  if (mood === 'curious') extra = `<text x="150" y="46" font-size="32" font-weight="800" fill="#4c63e6" font-family="system-ui,sans-serif">?</text>`;
+  if (mood === 'sad') extra = `<path d="M127 97 q4.5 8 0 11 q-4.5 -3 0 -11z" fill="#7cc4f2"/>`;
+  if (mood === 'play') extra = `<path d="M150 178 q-14 6 -30 4" stroke="#c94a78" stroke-width="1.6" fill="none"/><g class="yarn"><circle cx="164" cy="174" r="14" fill="#ef6f9c"/><path d="M152 168 q12 -6 24 4 M151 177 q12 -8 25 2 M157 187 q8 -10 17 -24" stroke="#c94a78" stroke-width="2" fill="none"/></g>`;
+  if (mood === 'eating') extra = `<g><path d="M64 174 Q66 198 100 198 Q134 198 136 174 Z" fill="#8f73e6"/><ellipse cx="100" cy="174" rx="36" ry="7.5" fill="#6d55c9"/>
+    <circle cx="88" cy="172" r="4.5" fill="#b5703a"/><circle cx="99" cy="170" r="4.5" fill="#c17b40"/><circle cx="110" cy="172" r="4.5" fill="#b5703a"/><circle cx="94" cy="175" r="4" fill="#a7652f"/><circle cx="106" cy="175" r="4" fill="#c17b40"/></g>`;
+  if (mood === 'hungry') extra = `<g><path d="M14 178 Q16 192 36 192 Q56 192 58 178 Z" fill="#8f73e6"/><ellipse cx="36" cy="178" rx="22" ry="5" fill="#5d47b5"/></g>`;
+  const stripesHead = F.stripes ? `<path d="M100 44 v13 M87 47 l3 11 M113 47 l-3 11 M45 92 l11 2 M46 101 l10 0 M155 92 l-11 2 M154 101 l-10 0" stroke="${F.d}" stroke-width="4.5" stroke-linecap="round"/>` : '';
+  const stripesBody = F.stripes ? `<path d="M57 134 q9 4 14 -1 M54 148 q9 4 14 -1 M143 134 q-9 4 -14 -1 M146 148 q-9 4 -14 -1" stroke="${F.d}" stroke-width="4" fill="none" stroke-linecap="round"/>` : '';
+  // Accessoires
+  const cushion = W.has('cushion') ? `<ellipse cx="100" cy="185" rx="80" ry="17" fill="#b8436f"/><ellipse cx="100" cy="180" rx="72" ry="11" fill="#e06b97"/><circle cx="22" cy="188" r="5" fill="#f6c443"/><circle cx="178" cy="188" r="5" fill="#f6c443"/>` : '';
+  let neck = '';
+  if (W.has('collar')) neck = `<path d="M64 128 Q100 148 136 128" stroke="#e8453c" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="100" cy="143" r="6.5" fill="#f6c443" stroke="#c99a1d" stroke-width="1.5"/><path d="M96.5 145 h7" stroke="#8a6a12" stroke-width="1.5"/>`;
+  if (W.has('scarf')) neck = `<path d="M62 126 Q100 152 138 126" stroke="#3f8fd8" stroke-width="13" fill="none" stroke-linecap="round"/><path d="M116 136 l6 28 l13 -3 l-5 -27 z" fill="#3f8fd8"/><path d="M118 147 l12 -2 M120 156 l12 -2 M70 130 q4 6 9 8 M90 138 q4 3 9 3" stroke="#fff" stroke-width="2.5" opacity=".75" fill="none"/>`;
+  const earL = W.has('bow') ? `<g transform="translate(70 46) rotate(-22)"><path d="M0 0 L-15 -10 L-15 10 Z M0 0 L15 -10 L15 10 Z" fill="#ff5c8a" stroke="#e0386c" stroke-width="2" stroke-linejoin="round"/><circle r="4.5" fill="#e0386c"/></g>` : '';
+  const earR = W.has('flower') ? `<g transform="translate(132 46)">${[0,72,144,216,288].map(a => `<ellipse rx="5" ry="8" transform="rotate(${a}) translate(0 -7)" fill="#fff" stroke="#e8e2d4" stroke-width="1"/>`).join('')}<circle r="5" fill="#f6c443"/></g>` : '';
+  const glasses = W.has('glasses') ? `<g><rect x="63" y="78" width="30" height="21" rx="9" fill="#1d1d22" opacity=".93"/><rect x="107" y="78" width="30" height="21" rx="9" fill="#1d1d22" opacity=".93"/><path d="M93 86 Q100 81 107 86" stroke="#1d1d22" stroke-width="3" fill="none"/><path d="M68 84 l9 -3 M112 84 l9 -3" stroke="#fff" stroke-width="2.2" opacity=".55" stroke-linecap="round"/></g>` : '';
+  let head = '';
+  if (W.has('hat')) head = `<path d="M74 48 Q92 20 106 -16 Q112 18 126 48 Z" fill="#6a4bd6"/><ellipse cx="100" cy="48" rx="35" ry="7" fill="#5236b8"/><text x="92" y="28" font-size="13" fill="#ffd84d">★</text><text x="106" y="40" font-size="9" fill="#ffd84d">★</text>`;
+  if (W.has('crown')) head = `<path d="M78 50 L80 23 L91 36 L100 16 L109 36 L120 23 L122 50 Z" fill="#f6c443" stroke="#c99a1d" stroke-width="2" stroke-linejoin="round"/><circle cx="100" cy="40" r="3.8" fill="#e8453c"/><circle cx="88" cy="44" r="2.6" fill="#3f8fd8"/><circle cx="112" cy="44" r="2.6" fill="#2e9d5a"/>`;
+
+  return `<svg class="cat m-${mood}" viewBox="0 -24 200 226" role="img" aria-label="${esc(S.cat.name)}">
+  <g transform="translate(100 190) scale(${sc}) translate(-100 -190)"><g class="all">
+    <ellipse cx="100" cy="190" rx="62" ry="8" fill="rgba(0,0,0,.12)"/>
+    ${cushion}
+    <g class="tail"><path d="M136 170 C176 172 188 138 170 106" stroke="${F.d}" stroke-width="18" fill="none" stroke-linecap="round"/><path d="M136 170 C176 172 188 138 170 106" stroke="${F.c}" stroke-width="14" fill="none" stroke-linecap="round"/></g>
+    <g class="bodyg">
+      <ellipse cx="100" cy="146" rx="48" ry="42" fill="${F.c}" stroke="${F.d}" stroke-width="2"/>
+      <ellipse cx="100" cy="155" rx="28" ry="30" fill="${F.b}"/>
+      ${stripesBody}
+      <ellipse cx="80" cy="182" rx="14" ry="9" fill="${F.c}" stroke="${F.d}" stroke-width="2"/><ellipse cx="120" cy="182" rx="14" ry="9" fill="${F.c}" stroke="${F.d}" stroke-width="2"/>
+      <path d="M76 185 v-5 M84 185 v-5 M116 185 v-5 M124 185 v-5" stroke="${F.d}" stroke-width="1.6" stroke-linecap="round"/>
+    </g>
+    ${neck}
+    <g class="head">
+      <path d="M50 76 Q50 42 57 22 Q77 31 95 47 Z" fill="${F.c}" stroke="${F.d}" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M150 76 Q150 42 143 22 Q123 31 105 47 Z" fill="${F.c}" stroke="${F.d}" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M59 64 Q59 44 62 33 Q75 40 86 49 Z" fill="#f7b2c0"/><path d="M141 64 Q141 44 138 33 Q125 40 114 49 Z" fill="#f7b2c0"/>
+      <ellipse cx="100" cy="88" rx="56" ry="47" fill="${F.c}" stroke="${F.d}" stroke-width="2"/>
+      ${stripesHead}
+      <ellipse cx="100" cy="109" rx="21" ry="12.5" fill="${F.b}" opacity=".9"/>
+      <circle cx="64" cy="105" r="8" fill="#ff8fa3" opacity="${F.dark ? .25 : .38}"/><circle cx="136" cy="105" r="8" fill="#ff8fa3" opacity="${F.dark ? .25 : .38}"/>
+      ${eyes}${brows}${glasses}
+      <path d="M95 100 Q100 98 105 100 L100 106 Z" fill="#f08ca0" stroke="#d86f85" stroke-width="1" stroke-linejoin="round"/>
+      ${mouth}
+      <path d="M80 106 L47 100 M80 110 L45 112 M120 106 L153 100 M120 110 L155 112" stroke="${WH}" stroke-width="1.6" stroke-linecap="round" opacity=".75"/>
+      ${earL}${earR}${head}
+    </g>
+    ${extra}
+  </g></g></svg>`;
+}
+function wardrobe() {
+  const fed = fedDays();
+  openModal(`<h2>👗 ${esc(S.cat.name)}s Kleiderschrank</h2>
+    <div class="catwrap modalcat">${catSVG('happy', { scale: 1 })}</div>
+    <div class="items">${ITEMS.map(i => fed >= i.at
+      ? `<button class="item ${S.cat.wear.includes(i.id) ? 'on' : ''}" data-act="wear" data-v="${i.id}"><span>${i.icon}</span>${i.name}</button>`
+      : `<button class="item" disabled><span>🔒</span>${i.name}<small>ab ${i.at} satten Tagen</small></button>`).join('')}</div>
+    <p class="muted small">Satte Tage bisher: <b>${fed}</b>. Jeder Tag mit geschafftem Tagesziel zählt.</p>
+    <button class="primary wide" data-act="mclose">Fertig</button>`);
+}
+
+/* ---------- Zustand der Oberfläche ---------- */
+let view = 'home', SES = null, lastAct = Date.now(), celebrating = false;
+let calM = (() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1); })();
+let selDay = today(), wordSearch = '';
+let adopt = { name: 'Mimi', fur: 'orange', owner: 'Eleonora' };
+
+function render() {
+  renderHeader();
+  const app = $('#app');
+  if (view === 'learn' && SES) app.innerHTML = renderLearn();
+  else if (view === 'progress') app.innerHTML = renderProgress();
+  else if (view === 'words') app.innerHTML = renderWords();
+  else if (view === 'settings') app.innerHTML = renderSettings();
+  else { view = 'home'; app.innerHTML = renderHome(); }
+  afterRender();
+}
+function headerPill() {
+  const d = S.days[today()], sec = d ? d.sec : 0, done = sec >= goalSec(), st = streak();
+  return `<span class="pill ${done ? 'done' : ''}" id="hpill">⏱ ${Math.floor(sec / 60)}/${S.set.goal} Min${done ? ' ✓' : ''}</span>
+          <span class="pill">🔥 ${st}</span>`;
+}
+function renderHeader() {
+  const tabs = [['home','🐱','Lernen'],['progress','📈','Fortschritt'],['words','📖','Wörter'],['settings','⚙️','Einstellungen']];
+  const on = v => view === v || (v === 'home' && view === 'learn');
+  $('#hdr').innerHTML = `<div class="brand">📚 <span class="bl">${esc(S.cat.owner || 'Eleonora')}s </span>Vokabeltrainer</div>
+    <span id="hpills">${headerPill()}</span>
+    <nav class="desk">${tabs.map(([v, , l]) => `<button data-act="nav" data-v="${v}" class="${on(v) ? 'on' : ''}">${l}</button>`).join('')}</nav>`;
+  $('#tabbar').innerHTML = tabs.map(([v, i, l]) => `<button data-act="nav" data-v="${v}" class="${on(v) ? 'on' : ''}"><i>${i}</i>${l}</button>`).join('');
+  document.body.classList.toggle('learning', view === 'learn');
+}
+
+/* ---------- Startseite ---------- */
+function poolInfo(lang, mode) {
+  const sel = new Set(S.set.units[lang]), t = today();
+  let due = 0, fresh = 0, total = 0;
+  CARDS.forEach(c => {
+    if (c.lang !== lang || !sel.has(c.unit) || !eligible(c, mode)) return;
+    total++;
+    const p = S.cards[pkey(c, mode)];
+    if (!p || !p.box) fresh++; else if (p.due <= t) due++;
+  });
+  return { due, fresh, total };
+}
+function weekHtml() {
+  const t = today(), ws = weekStart(t);
+  return ['Mo','Di','Mi','Do','Fr','Sa','So'].map((n, i) => {
+    const day = addDays(ws, i), st = dayStatus(day);
+    return `<div class="wd">${n}<div class="dot ${st} ${day === t ? 'tod' : ''}" title="${fmtDate(day)}">${st === 'done' ? '🐟' : st === 'frozen' ? '🌿' : ''}</div></div>`;
+  }).join('');
+}
+function adoptHtml() {
+  return `<div class="card hero">
+    <div class="scene"><div class="catwrap big"><div class="bubble">Miau! Nimmst du mich mit? 🥺</div>${catSVG('excited', { fur: adopt.fur, wear: [], scale: .85 })}</div></div>
+    <div>
+      <h2>🐱 Ein Kätzchen sucht ein Zuhause!</h2>
+      <p>Es wohnt ab jetzt in deinem Vokabeltrainer. Für das Kätzchen ist Lernen wie Fressen, Trinken und Spielen: Jede Minute füllt den <b>Futternapf</b>, jede richtige Antwort den <b>Wassernapf</b>, und wenn du ${COMBO} Wörter hintereinander richtig hast, darf es mit dem <b>Wollknäuel</b> spielen.</p>
+      <p>Schaffst du dein Tagesziel, ist es satt und glücklich – und an satten Tagen wächst es und bekommt neue Sachen zum Anziehen.</p>
+      <div class="lbl">Fellfarbe</div>
+      <div class="furs">${Object.entries(FURS).map(([k, f]) => `<button class="fur ${adopt.fur === k ? 'on' : ''}" data-act="adoptfur" data-v="${k}" title="${f.name}" aria-label="${f.name}" style="background:${f.c}"></button>`).join('')}</div>
+      <div class="lbl">Wie soll es heißen?</div><input class="txt" id="adname" maxlength="20" value="${esc(adopt.name)}">
+      <div class="lbl">Und wie heißt du?</div><input class="txt" id="adowner" maxlength="20" value="${esc(adopt.owner)}">
+      <button class="primary go" data-act="adopt">💕 Adoptieren</button>
+    </div></div>`;
+}
+function heroHtml(goLabel, goAct) {
+  const n = needs(), st = stage(), fed = fedDays(), s = streak();
+  const next = ITEMS.find(i => i.at > fed);
+  const bar = (icon, label, frac, txt, cls) => `<div class="need"><div class="nlab"><span>${icon} ${label}</span><span class="muted">${txt}</span></div><div class="nbar"><i class="${cls}" style="width:${Math.round(frac * 100)}%"></i></div></div>`;
+  return `<div class="card hero">
+    <div class="scene ${isNight() ? 'night' : ''}"><div class="catwrap big" data-cat="big" data-act="pet">${catInner('big')}</div></div>
+    <div>
+      <div class="catname"><b>${esc(S.cat.name)}</b><span class="muted">${st[1]}</span><button data-act="wardrobe">👗 Anziehen</button></div>
+      ${bar('🍗', 'Futter', n.food, `${Math.floor(n.sec / 60)} / ${S.set.goal} Min lernen`, 'food')}
+      ${bar('💧', 'Wasser', n.water, `${Math.min(n.ok, WATER_GOAL)} / ${WATER_GOAL} richtige`, 'water')}
+      ${bar('🧶', 'Spielen', n.play, `${Math.min(n.pl, PLAY_GOAL)} / ${PLAY_GOAL}× ${COMBO} richtig am Stück`, 'play')}
+      <div class="streakrow">🔥 <b>${s} ${s === 1 ? 'Tag' : 'Tage'}</b> am Stück satt${S.cat.freezes ? ` · 🌿 ${S.cat.freezes}× Katzenminze` : ''}</div>
+      <div class="week">${weekHtml()}</div>
+      ${next ? `<div class="goal-hint">🎁 Noch ${next.at - fed} ${next.at - fed === 1 ? 'satter Tag' : 'satte Tage'} bis: ${next.icon} ${next.name}</div>` : ''}
+      <button class="primary go" data-act="${goAct}" ${goAct ? '' : 'disabled'}>${n.food >= 1 ? '🧶 ' : '🐟 '}${goLabel}</button>
+    </div></div>`;
+}
+function renderHome() {
+  const l = S.set.lang, mode = S.set.mode;
+  const info = poolInfo(l, mode);
+  let warn = '';
+  if (!storageOK) warn += `<div class="warn">⚠️ Der Browser erlaubt gerade kein Speichern. Der Lernstand geht beim Schließen verloren. (Privates Fenster?)</div>`;
+  if (!hasProgress(S)) warn += `<div class="info">📱 Neues Handy oder neue Version? <button class="linkb" data-act="restore">Lernstand laden</button></div>`;
+  else if (needsBackup()) warn += `<div class="warn">💾 ${S.lastBackup ? `Seit ${daysBetween(S.lastBackup, today())} Tagen` : 'Noch'} keine Sicherung. <button class="linkb" data-act="backup">Jetzt sichern</button></div>`;
+
+  let goLabel, goAct = 'start';
+  if (!info.total) { goLabel = 'Keine passenden Wörter ausgewählt'; goAct = ''; }
+  else if (info.due) goLabel = `Los geht's! ${info.due} fällig${info.fresh ? ` + ${info.fresh} neu` : ''}`;
+  else if (info.fresh) goLabel = `Los geht's! ${info.fresh} neue Wörter`;
+  else goLabel = 'Alles erledigt ✓ – frei üben';
+
+  const langBtns = ['en','fr'].map(x => {
+    const pi = poolInfo(x, 'card');
+    return `<button data-act="lang" data-v="${x}" class="${l === x ? 'on' : ''}">${LANG[x].flag} ${LANG[x].name}<small>${pi.due} fällig · ${pi.fresh} neu</small></button>`;
+  }).join('');
+  const sel = new Set(S.set.units[l]);
+  const chips = UNITS.filter(u => u.lang === l).map(u => {
+    const n = u.cards.length, sure = u.cards.filter(c => prog(c.id).box >= 4).length;
+    return `<button class="chip ${sel.has(u.id) ? 'on' : ''}" data-act="unit" data-v="${u.id}">${esc(u.title)}<small>${n} Wörter · ${sure} sicher</small></button>`;
+  }).join('');
+  const modeBtns = Object.entries(MODES).map(([k, m]) => `<button data-act="mode" data-v="${k}" class="${mode === k ? 'on' : ''}">${m.icon} ${m.label}</button>`).join('');
+  const L = LANG[l].name;
+  const dirBtns = (mode === 'card' || mode === 'type') ? `<div class="row"><span class="muted">Richtung:</span><div class="seg">
+      ${[['f2d', `${LANG[l].short} → DE`], ['d2f', `DE → ${LANG[l].short}`], ['mix', 'Gemischt']].map(([k, lab]) => `<button data-act="dir" data-v="${k}" class="${S.set.dir === k ? 'on' : ''}" title="${k === 'f2d' ? L + ' → Deutsch' : k === 'd2f' ? 'Deutsch → ' + L : ''}">${lab}</button>`).join('')}
+    </div></div>` : '';
+  const modeHint = { card: 'Wort ansehen, aufdecken, ehrlich sagen ob gewusst.', type: 'Antwort selbst eintippen – wie im Vokabeltest.',
+    cloze: 'Das fehlende Wort im Beispielsatz einsetzen.', forms: 'Unregelmäßige Formen und Plurale üben.' }[mode];
+
+  return `${warn}
+  ${S.cat.adopted ? heroHtml(goLabel, goAct) : adoptHtml()}
+  <div class="langsel">${langBtns}</div>
+  <div class="grid2">
+    <div class="card">
+      <h2>Was möchtest du üben?</h2>
+      <div class="chips">${chips}</div>
+      <div class="row" style="margin-top:14px"><div class="seg">${modeBtns}</div></div>
+      <div class="muted" style="font-size:14px">${modeHint}</div>
+      ${dirBtns}
+      <button class="primary go" data-act="${goAct}" ${goAct ? '' : 'disabled'}>${goLabel}</button>
+    </div>
+    <div class="card"><h2>${LANG[l].flag} Karteikasten ${LANG[l].name}</h2>${boxesHtml(l)}</div>
+  </div>`;
+}
+
+/* ---------- Lernen ---------- */
+function dirFor() { const d = S.set.dir; return d === 'mix' ? (Math.random() < .5 ? 'f2d' : 'd2f') : d; }
+function buildQueue(lang, mode, free) {
+  const sel = new Set(S.set.units[lang]), t = today();
+  const pool = CARDS.filter(c => c.lang === lang && sel.has(c.unit) && eligible(c, mode));
+  const box = c => prog(pkey(c, mode)).box || 0;
+  let items;
+  if (!free) {
+    const due = shuffle(pool.filter(c => { const p = S.cards[pkey(c, mode)]; return p && p.box && p.due <= t; })).sort((a, b) => box(a) - box(b));
+    const fresh = pool.filter(c => !box(c));
+    const mixed = []; for (let i = 0; i < fresh.length; i += 8) mixed.push(...shuffle(fresh.slice(i, i + 8)));
+    items = [...due, ...mixed];
+  } else items = shuffle(pool).sort((a, b) => box(a) - box(b));
+  return items.map(c => ({ c, d: dirFor() }));
+}
+function startSession(free) {
+  askPersist();
+  const now = new Date(), lang = S.set.lang, mode = S.set.mode;
+  let queue = buildQueue(lang, mode, free);
+  if (!queue.length && !free) { queue = buildQueue(lang, mode, true); free = true; if (queue.length) toast('Für heute ist alles erledigt – jetzt wird frei geübt.'); }
+  if (!queue.length) { toast('Keine passenden Wörter – wähle andere Einheiten.'); return; }
+  SES = { lang, mode, free, queue, idx: 0, n: 0, ok: 0, sec: 0, combo: 0, flipped: false, checked: false, res: null, input: '', waiting: false };
+  SES.log = { d: today(), start: `${pad(now.getHours())}:${pad(now.getMinutes())}`, sec: 0, lang, mode, n: 0, ok: 0 };
+  S.log.push(SES.log); save();
+  catFx = null;
+  view = 'learn'; lastAct = Date.now(); render(); window.scrollTo(0, 0);
+}
+function grade(it, r) {
+  const k = pkey(it.c, SES.mode), t = today();
+  const p = Object.assign({ box: 0, ok: 0, bad: 0, due: null }, S.cards[k]);
+  const isDue = !p.box || !p.due || p.due <= t;
+  if (r === 'ok') {
+    p.ok++;
+    if (isDue) { const was = p.box; p.box = Math.min(5, Math.max(1, p.box) + 1); p.due = addDays(t, was === 5 ? 30 : INTERVAL[p.box]); }
+  } else if (r === 'mid') { p.box = Math.max(1, p.box); p.due = addDays(t, 1); }
+  else { p.bad++; p.box = 1; p.due = addDays(t, 1); }
+  p.last = t; p.t = Date.now(); S.cards[k] = p;
+  const d = dayRec(t); d.n++; d[SES.lang].n++;
+  if (r === 'ok') {
+    d.ok++; d[SES.lang].ok++;
+    if (d.ok === WATER_GOAL) catReact('love', 1800, 'Ahh, genug getrunken! 💧', ['💧']);
+    if (++SES.combo >= COMBO) {
+      SES.combo = 0; d.play = (d.play || 0) + 1;
+      catReact('play', 1900, d.play === PLAY_GOAL ? 'Genug getobt! 🧶💕' : pick('play'), ['🧶']);
+    }
+  } else if (r === 'bad') SES.combo = 0;
+  SES.n++; SES.log.n++; if (r === 'ok') { SES.ok++; SES.log.ok++; }
+  if (r === 'bad' && (it.tries || 0) < 2)   // falsche Wörter kommen in dieser Runde nochmal
+    SES.queue.splice(Math.min(SES.idx + 4, SES.queue.length), 0, { ...it, tries: (it.tries || 0) + 1, again: true });
+  save();
+}
+function reactTo(r) {
+  if (r === 'ok') { catReact('cheer', 1100, pick('ok'), ['🐟']); try { navigator.vibrate && navigator.vibrate(12); } catch (e) {} }
+  else if (r === 'mid') catReact('some', 1200, pick('mid'));
+  else catReact('curious', 1300, pick('bad'));
+}
+function nextItem() {
+  SES.idx++; SES.flipped = false; SES.checked = false; SES.res = null; SES.input = '';
+  if (SES.idx >= SES.queue.length) SES.waiting = true;
+  render();
+}
+function endSession() {
+  if (!SES) return;
+  if (SES.checked && SES.res && !SES.waiting) grade(SES.queue[SES.idx], SES.res.r);
+  const s = SES; SES = null;
+  if (s.log.sec < 3 && s.log.n === 0) { const i = S.log.indexOf(s.log); if (i >= 0) S.log.splice(i, 1); }
+  save();
+  sayCache = {};
+  if (s.n) {
+    toast(`Gut gemacht! ${s.n} Antworten, ${Math.round(s.ok / s.n * 100)} % richtig, ${mmss(s.sec)} gelernt.`);
+    if (S.cat.adopted) catReact('eating', 3500, pick('eat'), ['🐟', '💕']);
+  }
+  view = 'home'; render(); window.scrollTo(0, 0);
+}
+function current() {
+  const it = SES.queue[SES.idx], c = it.c, mode = SES.mode;
+  const o = { it, c };
+  if (mode === 'cloze') { const z = clozeOf(c); Object.assign(o, { target: z.ans, tl: c.lang, ansHtml: esc(z.ans), z }); }
+  else if (mode === 'forms') Object.assign(o, { target: c.f, tl: c.lang, ansHtml: esc(c.f) });
+  else if (it.d === 'f2d') Object.assign(o, { target: c.a, tl: 'de', ansHtml: esc(c.a) });
+  else Object.assign(o, { target: c.q, tl: c.lang, ansHtml: fmtQ(c, c.q) });
+  return o;
+}
+function detailsHtml(c, mode, it) {
+  let h = '';
+  if (mode === 'cloze' || mode === 'forms' || it.d === 'd2f') h += `<div><span class="lbl">Vokabel</span><br><b>${fmtQ(c, c.q)}</b> – ${esc(c.a)}</div>`;
+  if (mode !== 'forms' && c.f) h += `<div><span class="lbl">${/^Plural/i.test(c.f) ? 'Plural' : 'Formen'}</span><br>${esc(c.f.replace(/^Plural:\s*/i, ''))}</div>`;
+  if (c.ex) h += `<div><span class="lbl">Beispiel</span><br><i>${esc(c.ex)}</i>${c.exd ? `<br><span class="muted">${esc(c.exd)}</span>` : ''}</div>`;
+  if (c.n) h += `<div>💡 ${esc(c.n)}</div>`;
+  return h ? `<div class="det">${h}</div>` : '';
+}
+function timerHtml() {
+  const d = S.days[today()], sec = d ? d.sec : 0, g = goalSec();
+  return `${SES && SES.paused && !SES.waiting ? '<span class="paused">⏸</span>' : ''}${ring(sec / g, 40, 6, '')}<span>${mmss(Math.min(sec, 5999))} / ${mmss(g)}</span>`;
+}
+function renderLearn() {
+  const bar = `<div class="learnbar"><button class="ghost" data-act="end" style="padding:.5em .7em">✕ Fertig</button>
+    ${S.cat.adopted ? `<div class="catwrap mini" data-cat="mini">${catInner('mini')}</div>` : ''}
+    <div class="tmr" id="tmr">${timerHtml()}</div></div>`;
+  if (SES.waiting) {
+    const d = S.days[today()], left = goalSec() - (d ? d.sec : 0);
+    return bar + `<div class="flash"><div class="prompt">🎉 Runde geschafft!</div>
+      <p>${SES.n} Antworten · ${SES.n ? Math.round(SES.ok / SES.n * 100) : 0} % richtig</p>
+      <p class="muted">${left > 0 ? `Noch ${Math.ceil(left / 60)} Min, dann ist ${esc(S.cat.name)} satt – übe einfach weiter!` : 'Das Tagesziel für heute ist geschafft. 👍'}</p>
+      <div class="acts"><button class="primary" data-act="more">Weiter üben</button><button data-act="end">Zur Startseite</button></div></div>`;
+  }
+  const o = current(), { c, it } = o, mode = SES.mode;
+  const p = prog(pkey(c, mode)), u = unitOf(c.unit);
+  const left = SES.queue.length - SES.idx;
+  const meta = `<div class="meta">${LANG[SES.lang].flag} ${MODES[mode].icon} ${esc(u ? u.title : '')} · ${p.box ? 'Fach ' + p.box : 'neues Wort'}${it.again ? ' · Wiederholung' : ''} · noch ${left}</div>`;
+  let prompt, ask;
+  if (mode === 'cloze') {
+    prompt = `<div class="prompt cz">${esc(o.z.pre)}<span class="gap">${SES.checked ? esc(o.z.ans) : '&nbsp;?&nbsp;'}</span>${esc(o.z.post)}</div>`;
+    ask = `Welches Wort fehlt? <b>(${esc(c.a)})</b>`;
+  } else if (mode === 'forms') {
+    prompt = `<div class="prompt">${fmtQ(c, c.q)}</div>`;
+    ask = /^Plural/i.test(c.f) ? 'Wie heißt der Plural?' : `Nenne alle Formen. <span class="muted">(${esc(c.a)})</span>`;
+  } else if (it.d === 'f2d') { prompt = `<div class="prompt">${fmtQ(c, c.q)}</div>`; ask = 'Was heißt das auf Deutsch?'; }
+  else { prompt = `<div class="prompt">${esc(c.a)}</div>`; ask = `Wie heißt das auf ${LANG[c.lang].name}?`; }
+
+  let body = '', tapflip = false;
+  if (mode === 'card') {
+    if (!SES.flipped) { tapflip = true; body = `<div class="acts"><button class="primary" data-act="flip">Aufdecken<kbd>Leertaste</kbd></button></div>`; }
+    else body = `<div class="answer">${o.ansHtml}</div>${detailsHtml(c, mode, it)}
+      <div class="acts"><button class="badb" data-act="cbad">✗ Nicht gewusst<kbd>←</kbd></button><button class="okb" data-act="cok">✓ Gewusst<kbd>→</kbd></button></div>`;
+  } else {
+    const r = SES.res;
+    const ph = mode === 'forms' ? (/^Plural/i.test(c.f) ? 'Plural eintippen …' : 'alle Formen eintippen …') : 'Antwort eintippen …';
+    body = `<input id="ans" class="ans ${r ? r.r : ''}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" placeholder="${ph}" value="${esc(SES.input)}" ${SES.checked ? 'disabled' : ''}>`;
+    if (!SES.checked) {
+      if (o.tl === 'fr') body += `<div class="accents">${ACCENTS.map(a => `<button data-act="acc" data-v="${a}">${a}</button>`).join('')}</div>`;
+      body += `<div class="acts"><button class="ghost" data-act="idk">Weiß ich nicht</button><button class="primary" data-act="check">Prüfen<kbd>Enter</kbd></button></div>`;
+    } else {
+      const fbText = r.r === 'ok' ? (r.msg || '✓ Richtig!') : r.r === 'mid' ? r.msg : (r.idk ? 'Die Lösung ist:' : '✗ Leider falsch. Richtig ist:');
+      body += `<div class="fb ${r.r}">${esc(fbText)}</div>`;
+      if (r.r !== 'ok' || mode === 'forms') body += `<div class="answer">${o.ansHtml}</div>`;
+      body += detailsHtml(c, mode, it);
+      body += `<div class="acts">${r.r !== 'ok' && !r.idk ? '<button class="ghost" data-act="override">Ich hatte doch recht</button>' : ''}<button class="primary" data-act="next">Weiter<kbd>Enter</kbd></button></div>`;
+    }
+  }
+  return bar + `<div class="flash ${tapflip ? 'tapflip' : ''}" ${tapflip ? 'data-act="flip"' : ''}>${meta}${prompt}<div class="ask">${ask}</div>${body}</div>`;
+}
+function doCheck() {
+  const o = current();
+  const val = ($('#ans') || {}).value || '';
+  SES.input = val;
+  if (!val.trim()) { toast('Tipp zuerst eine Antwort ein – oder „Weiß ich nicht“.'); return; }
+  SES.res = SES.mode === 'forms' ? checkForms(val, o.target) : check(val, o.target, o.tl);
+  SES.checked = true; reactTo(SES.res.r); render();
+}
+
+/* ---------- Timer ---------- */
+['keydown','pointerdown','input','wheel','touchstart'].forEach(e => document.addEventListener(e, () => { lastAct = Date.now(); }, true));
+setInterval(() => {
+  if (view !== 'learn' || !SES) return;
+  const active = !SES.waiting && !celebrating && !document.hidden && Date.now() - lastAct < 60000;
+  SES.paused = !active;
+  if (active) {
+    const d = dayRec(today()), before = d.sec;
+    d.sec++; d[SES.lang].sec++; SES.sec++; SES.log.sec++;
+    if (before < goalSec() && d.sec >= goalSec()) celebrate();
+    if (SES.sec % 10 === 0) save();
+  }
+  const t = $('#tmr'); if (t) t.innerHTML = timerHtml();
+  const hp = $('#hpills'); if (hp) hp.innerHTML = headerPill();
+}, 1000);
+let hiddenAt = 0;
+window.addEventListener('pagehide', () => { save(); flushIdb(); });
+window.addEventListener('beforeunload', () => { save(); flushIdb(); });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { hiddenAt = Date.now(); save(); flushIdb(); return; }
+  if (hiddenAt && Date.now() - hiddenAt > 20 * 60000) {
+    if (applyFreezes()) save();
+    if (view === 'home') { greet(); render(); }
+  }
+});
+
+function celebrate() {
+  celebrating = true;
+  let extra = '';
+  const st = streak();
+  if (S.cat.adopted) {
+    if (st > 0 && st % 7 === 0 && S.cat.freezes < 2) {
+      S.cat.freezes++;
+      extra += `<p>🌿 <b>Du hast Katzenminze bekommen!</b><br><span class="small muted">Wenn du mal einen Tag nicht lernen kannst, rettet sie deine Serie.</span></p>`;
+    }
+    const fed = fedDays();
+    const fresh = ITEMS.filter(i => i.at <= fed && !S.cat.got.includes(i.id));
+    for (const it of fresh) {
+      S.cat.got.push(it.id);
+      S.cat.wear = S.cat.wear.filter(x => (ITEMS.find(i => i.id === x) || {}).slot !== it.slot).concat(it.id);
+      extra += `<p>🎁 <b>Neu für ${esc(S.cat.name)}: ${it.icon} ${it.name}!</b></p>`;
+    }
+    const sb = STAGES.find(x => x[0] === fed && x[0] > 0);
+    if (sb) extra += `<p>🌱 ${esc(S.cat.name)} ist gewachsen und ist jetzt: <b>${sb[1]}</b>!</p>`;
+  }
+  save();
+  const em = ['🎉','⭐','🌟','🐟','💕','✨','😻'];
+  for (let i = 0; i < 45; i++) {
+    const s = document.createElement('span'); s.className = 'confetti';
+    s.textContent = em[i % em.length]; s.style.left = Math.random() * 100 + 'vw';
+    s.style.animationDuration = (2.2 + Math.random() * 2) + 's'; s.style.animationDelay = (Math.random() * .8) + 's';
+    document.body.appendChild(s); setTimeout(() => s.remove(), 5200);
+  }
+  try { navigator.vibrate && navigator.vibrate([30, 60, 30]); } catch (e) {}
+  const ov = document.createElement('div'); ov.className = 'overlay'; ov.id = 'cel';
+  ov.innerHTML = `<div class="modal">${S.cat.adopted ? `<div class="catwrap modalcat">${catSVG('love', { scale: 1 })}</div>` : '<div class="big">🏆</div>'}
+    <h2>Tagesziel geschafft!</h2>
+    <p>${S.set.goal} Minuten gelernt – ${S.cat.adopted ? `${esc(S.cat.name)} ist satt und glücklich! 😻` : 'super gemacht!'}<br>🔥 Serie: ${st} ${st === 1 ? 'Tag' : 'Tage'}</p>
+    ${extra}
+    ${needsBackup() ? `<p class="small">💾 Zeit für eine Sicherung: <button class="linkb" data-act="celbackup">Lernstand sichern</button></p>` : ''}
+    <div class="acts"><button class="primary" data-act="celgo">Weiter lernen</button><button data-act="celstop">Für heute aufhören</button></div></div>`;
+  document.body.appendChild(ov);
+}
+function closeCel() { const c = $('#cel'); if (c) c.remove(); celebrating = false; lastAct = Date.now(); }
+
+/* ---------- Fortschritt ---------- */
+function renderProgress() {
+  const t = today(), ws = weekStart(t);
+  let wDone = 0, wSec = 0;
+  for (let i = 0; i < 7; i++) { const d = addDays(ws, i); if (dayStatus(d) === 'done') wDone++; wSec += S.days[d] ? S.days[d].sec : 0; }
+  const sure = CARDS.filter(c => prog(c.id).box >= 4).length;
+  const totalDone = fedDays();
+  const tiles = `<div class="tiles">
+    <div class="tile"><b>🔥 ${streak()}</b><span>Tage am Stück geschafft</span></div>
+    <div class="tile"><b>${wDone} / 7</b><span>Tage diese Woche geschafft</span></div>
+    <div class="tile"><b>${Math.round(wSec / 60)} Min</b><span>gelernt diese Woche</span></div>
+    <div class="tile"><b>${sure} / ${CARDS.length}</b><span>Wörter sicher (Fach 4–5)</span></div></div>`;
+
+  // Monatskalender
+  const y = calM.getFullYear(), m = calM.getMonth(), off = (new Date(y, m, 1).getDay() + 6) % 7, nd = new Date(y, m + 1, 0).getDate();
+  let cells = ['Mo','Di','Mi','Do','Fr','Sa','So'].map(x => `<div class="h">${x}</div>`).join('');
+  for (let i = 0; i < off; i++) cells += `<div class="cd empty"></div>`;
+  for (let i = 1; i <= nd; i++) {
+    const day = ds(new Date(y, m, i)), fut = day > t, rec = S.days[day], st = dayStatus(day);
+    const min = rec ? Math.round(rec.sec / 60) : 0;
+    cells += `<button class="cd ${fut ? 'fut' : st} ${day === t ? 'tod' : ''} ${day === selDay ? 'sel' : ''}" ${fut ? 'disabled' : `data-act="calday" data-v="${day}"`}>
+      <span>${i}</span><small>${st === 'frozen' ? '🌿' : rec && (rec.sec || rec.n) ? min + "'" : ''}</small></button>`;
+  }
+  const monthName = calM.toLocaleDateString('de-DE', { month: 'long', year: 'numeric' });
+
+  // Tagesdetails
+  const r = S.days[selDay];
+  const sessions = S.log.filter(l => l.d === selDay);
+  let det = `<h2>${fmtDate(selDay, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</h2>`;
+  if (r && r.frozen && !r.sec && !r.n) det += `<p>🌿 An diesem Tag hat Katzenminze die Serie gerettet.</p>`;
+  else if (!r || (!r.sec && !r.n)) det += `<p class="muted">An diesem Tag wurde nicht gelernt.</p>`;
+  else {
+    const st = dayStatus(selDay);
+    det += `<p><b>${st === 'done' ? '✅ Tagesziel geschafft' : '🟡 Gelernt, aber unter dem Tagesziel'}</b><br>
+      ${mmss(r.sec)} Min gelernt · ${r.n} Antworten · ${r.n ? Math.round(r.ok / r.n * 100) : 0} % richtig</p>
+      <p class="muted">${['en','fr'].filter(x => r[x] && (r[x].n || r[x].sec)).map(x => `${LANG[x].flag} ${LANG[x].name}: ${Math.round(r[x].sec / 60)} Min, ${r[x].n} Antworten`).join('<br>')}</p>`;
+    if (sessions.length) det += `<div class="tw"><table><tr><th>Uhrzeit</th><th>Dauer</th><th>Sprache</th><th>Übung</th><th>Richtig</th></tr>${sessions.map(s =>
+      `<tr><td>${s.start}</td><td>${mmss(s.sec)}</td><td>${LANG[s.lang] ? LANG[s.lang].flag : ''}</td><td>${MODES[s.mode] ? MODES[s.mode].label : ''}</td><td>${s.ok} / ${s.n}</td></tr>`).join('')}</table></div>`;
+  }
+
+  // letzte 8 Wochen
+  let wbars = '';
+  for (let w = 7; w >= 0; w--) {
+    const s0 = addDays(ws, -7 * w); let dn = 0, mins = 0;
+    for (let i = 0; i < 7; i++) { const d = addDays(s0, i); if (dayStatus(d) === 'done') dn++; mins += S.days[d] ? S.days[d].sec / 60 : 0; }
+    wbars += `<div class="wb" title="${Math.round(mins)} Min"><b>${dn}</b><div class="bar" style="height:${Math.round(dn / 7 * 90)}px"></div>${fmtDate(s0, { day: 'numeric', month: 'numeric' })}</div>`;
+  }
+
+  // Problemwörter
+  const probs = Object.entries(S.cards).filter(([k, p]) => p.bad > 0 && BYID[k.split('#')[0]])
+    .sort((a, b) => (b[1].bad - b[1].ok / 2) - (a[1].bad - a[1].ok / 2)).slice(0, 12);
+  const probHtml = probs.length ? `<div class="tw"><table><tr><th></th><th>Wort</th><th>Deutsch</th><th>✗</th><th>✓</th><th>Fach</th></tr>${probs.map(([k, p]) => {
+    const c = BYID[k.split('#')[0]];
+    return `<tr><td>${LANG[c.lang].flag}</td><td>${fmtQ(c, c.q)}${k.includes('#f') ? ' <span class="muted">(Formen)</span>' : k.includes('#c') ? ' <span class="muted">(Lücke)</span>' : ''}</td><td>${esc(c.a)}</td><td>${p.bad}</td><td>${p.ok}</td><td>${fachBadge(p.box)}</td></tr>`;
+  }).join('')}</table></div>` : '<p class="muted">Noch keine – prima!</p>';
+
+  const logRows = S.log.slice(-30).reverse().map(s =>
+    `<tr><td>${fmtDate(s.d)}</td><td>${s.start}</td><td>${mmss(s.sec)}</td><td>${LANG[s.lang] ? LANG[s.lang].flag : ''}</td><td>${MODES[s.mode] ? MODES[s.mode].label : ''}</td><td>${s.ok} / ${s.n}</td></tr>`).join('');
+
+  return `${tiles}
+  <div class="grid2">
+    <div class="card">
+      <div class="calhead"><button data-act="calprev">◀</button><h2>${monthName}</h2><button data-act="calnext">▶</button></div>
+      <div class="cal">${cells}</div>
+      <div class="legend"><span><i class="sw" style="background:#86d3a2"></i>${S.set.goal} Min geschafft</span><span><i class="sw" style="background:#f5df94"></i>gelernt, aber weniger</span><span><i class="sw" style="background:#cfe8f8"></i>Katzenminze</span><span><i class="sw" style="background:#e8e4da"></i>nicht gelernt</span></div>
+      <p class="muted" style="font-size:13px;margin-bottom:0">Insgesamt ${totalDone} Tage mit geschafftem Tagesziel.</p>
+    </div>
+    <div class="card">${det}</div>
+  </div>
+  <div class="grid2">
+    <div class="card"><h2>Letzte 8 Wochen</h2><p class="muted" style="margin-top:-6px;font-size:13px">Tage pro Woche mit geschafftem Ziel (von 7)</p><div class="wbars">${wbars}</div></div>
+    <div class="card"><h2>Karteikasten</h2>${['en','fr'].map(x => `<h3>${LANG[x].flag} ${LANG[x].name}</h3>${boxesHtml(x)}`).join('')}</div>
+  </div>
+  <div class="card"><h2>😬 Problemwörter</h2>${probHtml}</div>
+  <div class="card"><h2>Alle Lerneinheiten (zuletzt 30)</h2>${logRows ? `<div class="tw"><table><tr><th>Datum</th><th>Uhrzeit</th><th>Dauer</th><th>Sprache</th><th>Übung</th><th>Richtig</th></tr>${logRows}</table></div>` : '<p class="muted">Noch nichts gelernt.</p>'}</div>`;
+}
+
+/* ---------- Wortliste ---------- */
+function renderWords() {
+  const l = S.set.lang, q = wordSearch.trim().toLowerCase();
+  const langBtns = ['en','fr'].map(x => `<button data-act="lang" data-v="${x}" class="${l === x ? 'on' : ''}">${LANG[x].flag} ${LANG[x].name}</button>`).join('');
+  const parts = UNITS.filter(u => u.lang === l).map(u => {
+    const cs = u.cards.filter(c => !q || (c.q + ' ' + c.a).toLowerCase().includes(q));
+    if (!cs.length) return '';
+    return `<div class="card"><h2>${esc(u.title)} <span class="muted" style="font-weight:400">(${u.cards.length})</span></h2>
+      <div class="tw"><table><tr><th>${LANG[l].name}</th><th>Deutsch</th><th>Formen</th><th>Fach</th></tr>${cs.map(c =>
+        `<tr><td><b>${fmtQ(c, c.q)}</b></td><td>${esc(c.a)}</td><td class="muted">${esc(c.f)}</td><td>${fachBadge(prog(c.id).box)}</td></tr>`).join('')}</table></div></div>`;
+  }).join('');
+  return `<div class="langsel">${langBtns}</div>
+    <div class="row" style="margin-bottom:12px"><input class="search" id="wsearch" type="search" placeholder="🔍 Wort suchen …" value="${esc(wordSearch)}">
+    <span class="muted">${CARDS.filter(c => c.lang === l).length} Wörter · <span class="gm">männlich</span> / <span class="gf">weiblich</span> farbig</span></div>
+    ${parts || '<p class="muted">Nichts gefunden.</p>'}`;
+}
+
+/* ---------- Einstellungen ---------- */
+function renderSettings() {
+  const catCard = S.cat.adopted ? `<div class="card"><h2>🐱 Katze</h2>
+      <div class="lbl">Name der Katze</div><input class="txt" id="setcat" maxlength="20" value="${esc(S.cat.name)}">
+      <div class="lbl">Dein Name</div><input class="txt" id="setowner" maxlength="20" value="${esc(S.cat.owner)}">
+      <div class="lbl">Fellfarbe</div>
+      <div class="furs">${Object.entries(FURS).map(([k, f]) => `<button class="fur ${S.cat.fur === k ? 'on' : ''}" data-act="setfur" data-v="${k}" title="${f.name}" aria-label="${f.name}" style="background:${f.c}"></button>`).join('')}</div>
+      <button data-act="wardrobe">👗 Kleiderschrank</button>
+      <p class="muted small">So bleibt ${esc(S.cat.name)} glücklich: 🍗 Futter = Lernminuten (Tagesziel), 💧 Wasser = ${WATER_GOAL} richtige Antworten, 🧶 Spielen = ${PLAY_GOAL}× ${COMBO} richtige am Stück. Alle 7 Tage Serie gibt es 🌿 Katzenminze (höchstens 2): Sie rettet die Serie, wenn mal ein Tag ausfällt.</p></div>` : '';
+  const fileWarn = location.protocol === 'file:' ? `<p class="warn small">Diese Datei ist direkt vom Gerät geöffnet (<code>file://</code>). Der Lernstand hängt dann am genauen Speicherort der Datei. Wird sie verschoben oder ersetzt, ist er hier nicht mehr sichtbar – dann über „Lernstand laden“ zurückholen. Am Handy besser eine feste Internet-Adresse benutzen.</p>` : '';
+  return `${catCard}
+    <div class="card"><h2>💾 Lernstand sichern & laden</h2>
+      <p>Eine Sicherung ist eine kleine Datei (oder ein Code), mit der man den ganzen Lernstand samt Katze auf jedes Gerät zurückholen kann.</p>
+      <p class="muted small">Letzte Sicherung: ${S.lastBackup ? fmtDate(S.lastBackup, { day: 'numeric', month: 'long', year: 'numeric' }) : 'noch nie'}</p>
+      <div class="row"><button class="primary" data-act="backup">📤 Lernstand sichern</button><button data-act="restore">📥 Lernstand laden</button></div></div>
+    <div class="card"><h2>🛟 Automatische Kopien auf diesem Gerät</h2>
+      <p class="muted small">Jeden Tag wird automatisch eine Kopie angelegt (die letzten 14 Tage), außerdem vor jedem Laden oder Zurücksetzen.</p>
+      <div id="snaps"><p class="muted small">Lade …</p></div></div>
+    <div class="card"><h2>Tagesziel</h2>
+      <div class="row">Jeden Tag <input type="number" id="goal" min="1" max="120" value="${S.set.goal}"> Minuten lernen.</div>
+      <p class="muted" style="font-size:14px">Der Timer läuft nur, während wirklich geübt wird. Nach 1 Minute ohne Eingabe oder wenn die App im Hintergrund ist, pausiert er.</p></div>
+    <div class="card"><h2>ℹ️ Speicher & neue Versionen <span class="muted" style="font-weight:400">(für Eltern)</span></h2>
+      <ul class="stat">
+        <li>${storageOK ? '✅' : '⚠️'} Speicher 1 (localStorage)</li>
+        <li>${idb ? '✅' : '⚠️'} Speicher 2 (IndexedDB) mit Tageskopien</li>
+        <li>${persisted ? '✅ Vom Browser dauerhaft geschützt' : 'ℹ️ Nicht dauerhaft geschützt – der Browser könnte bei Platzmangel aufräumen. Deshalb regelmäßig sichern.'}</li>
+      </ul>
+      <p class="small"><b>Neue Version einspielen:</b> Die neue <code>index.html</code> einfach an <b>dieselbe Adresse</b> legen (gleicher Link bzw. gleicher Ordner und Dateiname). Der Lernstand hängt an der Adresse, nicht an der Datei, und bleibt erhalten. Ändert sich die Adresse: vorher „Lernstand sichern“, danach „Lernstand laden“.</p>
+      ${fileWarn}
+      <p class="muted small">Adresse: <code>${esc(baseUrl())}</code><br>Version ${APP_VERSION} · ${CARDS.length} Vokabeln</p></div>
+    <div class="card"><h2>So funktioniert der Karteikasten</h2>
+      <p>Neue Wörter, die du gleich weißt, kommen in Fach 2. Jedes Mal „gewusst“ rückt ein Fach weiter. „Nicht gewusst“ schickt das Wort zurück in Fach 1 und es kommt in derselben Runde gleich nochmal dran.</p>
+      <table><tr><th>Fach</th><th>wieder dran nach</th></tr>${[1,2,3,4,5].map(i => `<tr><td>${fachBadge(i)}</td><td>${INTERVAL[i]} ${INTERVAL[i] === 1 ? 'Tag' : 'Tagen'}${i === 5 ? ' (danach alle 30 Tage)' : ''}</td></tr>`).join('')}</table>
+      <p class="muted" style="font-size:14px">„Fast richtig“ (z. B. Akzent vergessen) lässt das Wort im Fach und fragt es morgen nochmal ab.<span class="kbdhint"><br>Tastatur: <kbd>Leertaste</kbd> aufdecken, <kbd>←</kbd> nicht gewusst, <kbd>→</kbd> gewusst, <kbd>Enter</kbd> prüfen/weiter.</span><br>Am Handy: Karte antippen zum Aufdecken.</p></div>
+    <div class="card"><h2>Zurücksetzen</h2><p class="muted">Löscht den gesamten Lernstand und den Kalender. Die Katze bleibt. Vorher wird automatisch eine Kopie angelegt.</p><button class="danger" data-act="reset">Alles zurücksetzen …</button></div>`;
+}
+
+/* ---------- Ereignisse ---------- */
+$('#imp').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  const rd = new FileReader();
+  rd.onload = async () => {
+    try { showImport(await unpack(rd.result), 'Datei: ' + f.name); }
+    catch (err) { alert('Diese Datei ist keine gültige Sicherung (' + err.message + ').'); }
+    e.target.value = '';
+  };
+  rd.readAsText(f);
+});
+const ACT = {
+  nav: v => { if (SES) endSession(); view = v; render(); window.scrollTo(0, 0); },
+  lang: v => { S.set.lang = v; save(); render(); },
+  mode: v => { S.set.mode = v; save(); render(); },
+  dir: v => { S.set.dir = v; save(); render(); },
+  unit: v => {
+    const arr = S.set.units[S.set.lang], i = arr.indexOf(v);
+    if (i >= 0) arr.splice(i, 1); else arr.push(v);
+    save(); render();
+  },
+  start: () => startSession(false),
+  more: () => { SES.queue = SES.queue.concat(buildQueue(SES.lang, SES.mode, true)); SES.free = true; SES.waiting = false; lastAct = Date.now(); render(); },
+  end: () => endSession(),
+  flip: () => { if (SES && !SES.flipped) { SES.flipped = true; render(); } },
+  cok: () => { reactTo('ok'); grade(SES.queue[SES.idx], 'ok'); nextItem(); },
+  cbad: () => { reactTo('bad'); grade(SES.queue[SES.idx], 'bad'); nextItem(); },
+  check: () => doCheck(),
+  idk: () => { SES.input = ($('#ans') || {}).value || ''; SES.res = { r: 'bad', idk: true }; SES.checked = true; catReact('curious', 1300, 'Macht nix!'); render(); },
+  override: () => { SES.res = { r: 'ok', msg: '👍 Als richtig gewertet.' }; reactTo('ok'); render(); },
+  next: () => { grade(SES.queue[SES.idx], SES.res.r); nextItem(); },
+  acc: v => {
+    const inp = $('#ans'); if (!inp) return;
+    const s = inp.selectionStart ?? inp.value.length, e = inp.selectionEnd ?? s;
+    inp.value = inp.value.slice(0, s) + v + inp.value.slice(e); SES.input = inp.value;
+    inp.focus(); inp.setSelectionRange(s + v.length, s + v.length);
+  },
+  celgo: () => closeCel(),
+  celstop: () => { closeCel(); endSession(); },
+  celbackup: () => { closeCel(); endSession(); openBackup(); },
+  calprev: () => { calM = new Date(calM.getFullYear(), calM.getMonth() - 1, 1); render(); },
+  calnext: () => { calM = new Date(calM.getFullYear(), calM.getMonth() + 1, 1); render(); },
+  calday: v => { selDay = v; render(); },
+  // Katze
+  pet: () => { catReact('love', 2300, pick('pet'), ['💕', '💖', '✨']); try { navigator.vibrate && navigator.vibrate(8); } catch (e) {} },
+  wardrobe: () => wardrobe(),
+  wear: v => {
+    const it = ITEMS.find(i => i.id === v); if (!it || fedDays() < it.at) return;
+    S.cat.wear = S.cat.wear.includes(v) ? S.cat.wear.filter(x => x !== v)
+      : S.cat.wear.filter(x => (ITEMS.find(i => i.id === x) || {}).slot !== it.slot).concat(v);
+    save(); render(); wardrobe();
+  },
+  adoptfur: v => { adopt.fur = v; render(); },
+  setfur: v => { S.cat.fur = v; save(); render(); },
+  adopt: () => {
+    const c = S.cat;
+    c.name = (adopt.name || '').trim() || 'Mimi'; c.owner = (adopt.owner || '').trim() || 'Eleonora'; c.fur = adopt.fur;
+    c.adopted = today(); c.lastVisit = today(); c.fzCheck = addDays(today(), -1);
+    c.got = ITEMS.filter(i => i.at <= fedDays()).map(i => i.id);
+    askPersist(); save();
+    catReact('excited', 6000, `Hallo ${c.owner}! Ich bin ${c.name}. Ich hab Hunger – fütterst du mich mit Vokabeln? 🐟`, ['💕', '✨']);
+    render(); window.scrollTo(0, 0);
+  },
+  // Sicherung
+  backup: () => openBackup(),
+  restore: () => openRestore(),
+  'bk-share': () => bkShare(),
+  'bk-file': () => bkFile(),
+  'bk-copy': () => bkCopy(),
+  'bk-copied': () => { markBackup(); closeModal(); render(); },
+  'rs-file': () => $('#imp').click(),
+  'rs-code': async () => {
+    const v = ($('#rscode') || {}).value || '';
+    try { showImport(await unpack(v), 'Aus einem Code'); }
+    catch (e) { toast('Das ist kein gültiger Lernstand-Code (' + e.message + ').', 4000); }
+  },
+  'im-merge': async () => {
+    if (!pendingImport) return;
+    await snapshotPre();
+    S = mergeStates(S, pendingImport); pendingImport = null; fixState(); save(); flushIdb();
+    closeModal(); sayCache = {}; toast('Lernstand übernommen ✓'); render();
+  },
+  'im-replace': async () => {
+    if (!pendingImport) return;
+    if (!confirm('Den Lernstand auf diesem Gerät durch die Sicherung ersetzen?\n(Eine Kopie des jetzigen Stands wird vorher automatisch gespeichert.)')) return;
+    await snapshotPre();
+    S = JSON.parse(JSON.stringify(pendingImport)); pendingImport = null; fixState(); save(); flushIdb();
+    closeModal(); sayCache = {}; toast('Sicherung geladen ✓'); render();
+  },
+  snap: async v => {
+    let st = null; try { st = JSON.parse(await idbGet(v)); } catch (e) {}
+    if (st) showImport(st, v.startsWith('snap:') ? `Automatische Kopie vom ${fmtDate(v.slice(5), { day: 'numeric', month: 'long' })}` : 'Automatische Kopie vor Laden/Zurücksetzen');
+  },
+  mclose: () => closeModal(),
+  reset: async () => {
+    if (!confirm('Wirklich den GESAMTEN Lernstand und Kalender löschen?')) return;
+    if (!confirm('Ganz sicher? (Eine Kopie landet unter „Automatische Kopien“.)')) return;
+    await snapshotPre();
+    const cat = S.cat; S = defState(); fixState();
+    S.cat = Object.assign(S.cat, { adopted: cat.adopted, name: cat.name, fur: cat.fur, owner: cat.owner, lastVisit: today(), fzCheck: addDays(today(), -1) });
+    save(); flushIdb(); toast('Alles zurückgesetzt.'); view = 'home'; render();
+  },
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  if (!b || b.disabled || !b.dataset.act) return;
+  const fn = ACT[b.dataset.act]; if (fn) fn(b.dataset.v, b, e);
+});
+document.addEventListener('mousedown', e => { if (e.target.closest('.accents button')) e.preventDefault(); });
+document.addEventListener('input', e => {
+  const id = e.target.id;
+  if (id === 'ans' && SES) SES.input = e.target.value;
+  if (id === 'adname') adopt.name = e.target.value;
+  if (id === 'adowner') adopt.owner = e.target.value;
+  if (id === 'wsearch') { wordSearch = e.target.value; const pos = e.target.selectionStart; render(); const w = $('#wsearch'); w.focus(); w.setSelectionRange(pos, pos); }
+});
+document.addEventListener('change', e => {
+  const id = e.target.id;
+  if (id === 'goal') { const v = Math.round(Number(e.target.value)); if (v >= 1 && v <= 120) { S.set.goal = v; save(); render(); toast('Tagesziel gespeichert.'); } }
+  if (id === 'setcat') { S.cat.name = e.target.value.trim() || 'Mimi'; sayCache = {}; save(); render(); toast('Gespeichert ✓'); }
+  if (id === 'setowner') { S.cat.owner = e.target.value.trim() || 'Eleonora'; sayCache = {}; save(); render(); toast('Gespeichert ✓'); }
+});
+document.addEventListener('keydown', e => {
+  if (celebrating) { if (e.key === 'Enter') { e.preventDefault(); closeCel(); } return; }
+  if ($('#mdl')) { if (e.key === 'Escape') closeModal(); return; }
+  if (view !== 'learn' || !SES) return;
+  if (SES.waiting) { if (e.key === 'Enter') { e.preventDefault(); ACT.more(); } return; }
+  if (SES.mode === 'card') {
+    if (!SES.flipped && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); ACT.flip(); }
+    else if (SES.flipped && e.key === 'ArrowRight') { e.preventDefault(); ACT.cok(); }
+    else if (SES.flipped && e.key === 'ArrowLeft') { e.preventDefault(); ACT.cbad(); }
+  } else if (e.key === 'Enter') {
+    e.preventDefault();
+    if (!SES.checked) doCheck(); else ACT.next();
+  }
+});
+function afterRender() {
+  if (view === 'learn' && SES && !SES.checked && !SES.waiting) {
+    const inp = $('#ans');
+    if (inp) { inp.focus({ preventScroll: true }); inp.setSelectionRange(inp.value.length, inp.value.length); }
+  }
+  if (view === 'settings') fillSnaps();
+}
+
+load();
+const usedFreezes = applyFreezes();
+if (usedFreezes) save();
+render();
+if (usedFreezes) catReact('happy', 5000, `Puh! Deine Katzenminze 🌿 hat deine Serie gerettet!`, ['🌿']);
+else greet();
+initStorage().then(() => { if (view === 'settings') fillSnaps(); });
+</script>
+</body>
+</html>
