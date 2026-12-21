@@ -71,6 +71,19 @@ table{width:100%;font-size:14px}td{padding:6px 2px;border-bottom:1px solid #dae7
 .panel .fresh{font-size:15px;color:#543aba;padding:10px;background:#f5f2ff;border-color:#e1dbff;box-shadow:0 3px #d4cbfa}
 .play .focus{margin:0}.play .row small{white-space:nowrap}.play .row progress{min-width:0}
 @media(max-height:820px){main:has(.map){max-width:390px}.map>svg{height:min(110vw,49svh)}.panel{padding:10px 14px 14px}.panel .wide{margin-top:9px}}
+.duo{background:white;border-radius:17px;padding:9px 10px 10px;margin:0 0 12px;box-shadow:0 3px #20355812}
+.goalTitle{font-size:13px;font-weight:800;text-align:center;margin:0 0 6px}
+.duogrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.lane{padding:7px;background:#f2f6fa;font-size:12px;border:1px solid transparent;border-radius:12px;box-shadow:none;text-align:left}
+.lane>div{display:flex;justify-content:space-between;align-items:center;gap:2px;white-space:nowrap}
+.lane span{font-size:11px;font-variant-numeric:tabular-nums}
+.lane progress{display:block;height:8px;margin-top:4px;accent-color:#17a785}
+.lane.selected{color:#5130c7;border-color:#ac97ff;background:#f1eeff}
+.mini{margin:0;padding:5px 8px}.mini .lane{padding:3px 6px}.mini .goalTitle{margin:0 0 3px;font-size:12px}
+main:has(.map) .map{margin-top:0}
+main:has(.map) .map>svg{height:min(110vw,48svh,495px)}
+@media(max-width:470px){button.lane>div{display:block;text-align:center}button.lane span{display:block;font-size:12px}button.lane{padding:4px}}
+@media(max-width:360px){.panel .primary{font-size:15px}}
 </style></head><body><main></main><input hidden type=file id=imp accept=".json,application/json">
 <script type="text/plain" id="vokabeln">
 # ---------------- FRANZÖSISCH ----------------
@@ -457,7 +470,7 @@ close-up|Nahaufnahme|Close-ups are good when you want to show a person's face an
 
 <script>
 'use strict';
-const APP_VERSION = 'LingoQuest-2.1';
+const APP_VERSION = 'LingoQuest-2.2';
 /* ---------- Hilfsfunktionen ---------- */
 const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -962,6 +975,7 @@ function setup(){
  if(!Number.isInteger(Q.hat)||!gear[Q.hat])Q.hat=0
  for(const k of ['en','fr','xp','gems','record','rounds'])if(!Number.isSafeInteger(Q[k])||Q[k]<0)Q[k]=0
  if(!Q.days||typeof Q.days!=='object')Q.days={}
+ if(!Q.dualSince){Q.dualSince=today();save()}
  L=S.set.lang==='fr'?'fr':'en'
  for(const l of ['en','fr'])if(!S.set.units[l].length)S.set.units[l]=UNITS.filter(u=>u.lang===l).map(u=>u.id)
 }
@@ -997,39 +1011,72 @@ function scene(w){
 }
 const btn=(a,t,v='',cl='')=>`<button data-act="${a}" data-v="${esc(v)}" class="${cl}">${t}</button>`
 const pool=()=>CARDS.filter(c=>c.lang===L&&S.set.units[L].includes(c.unit))
-function streak(){let n=0,d=today();if(!Q.days[d])d=addDays(d,-1);while(Q.days[d]||S.days[d]?.frozen){n++;d=addDays(d,-1)}return n}
+function streak(){
+ const earned=d=>d<Q.dualSince?Q.days[d]:both(d)
+ let n=0,d=today()
+ if(!earned(d))d=addDays(d,-1)
+ while(earned(d)||S.days[d]?.frozen){n++;d=addDays(d,-1)}
+ return n
+}
 function challenge(){
  const target=[3,4,5][parseD(today()).getDay()%3]
  return {target,hits:Q.daily?.date===today()?Q.daily.hits:0}
 }
 const freshWord=c=>[c.id,c.id+'#c',c.id+'#f'].every(k=>!prog(k).box&&!prog(k).ok&&!prog(k).bad)
-const goalMs=600000
-const learned=()=>S.days[today()]?.focusMs||0
+const goalMs=300000
+const learned=(lang=L,d=today())=>S.days[d]?.[lang]?.focusMs??((S.days[d]?.[lang]?.sec||0)*1000)
+const done=(lang,d=today())=>learned(lang,d)>=goalMs
+const both=(d=today())=>done('en',d)&&done('fr',d)
+const other=()=>L==='en'?'fr':'en'
+const switchDue=()=>done(L)&&!done(other())
 let tickAt=performance.now(),inputAt=-Infinity,clockDate=''
-function clockText(){
- const left=Math.max(0,goalMs-learned())
- if(!left)return '✓ 10 Minuten geschafft'
- return (R&&!R.over&&performance.now()-inputAt>=30000?'Pause · antippen':'⏱ '+mmss(Math.ceil(left/1000))+' bis +10 💎')
+function caption(l){
+ if(done(l))return '✓ 5:00'
+ const s=Math.floor(learned(l)/1000)
+ return Math.floor(s/60)+':'+pad(s%60)+' / 5:00'
 }
-const meter=()=>`<div class="focus"><small data-clock>${clockText()}</small><progress data-focus max="600000" value="${learned()}"></progress></div>`
+function meter(){
+ const active=R&&!R.over
+ return `<section class="duo ${active?'mini':''}"><div class="goalTitle" data-goal>${goalText()}</div><div class="duogrid">${['en','fr'].map(l=>{
+ const tag=active?'div':'button'
+ return `<${tag} class="lane ${l===L?'selected':''}" ${active?'':'data-act="course" data-v="'+l+'"'}><div>${LANG[l].flag} ${active?l.toUpperCase():LANG[l].name} <span data-label="${l}">${caption(l)}</span></div><progress aria-label="${LANG[l].name}" max="300000" value="${learned(l)}" data-time="${l}"></progress></${tag}>`
+ }).join('')}</div></section>`
+}
+function goalText(){
+ if(both())return '✓ Beide geschafft · Streak gesichert!'
+ if(R&&!R.over&&performance.now()-inputAt>=30000)return 'Pause · zum Fortsetzen tippen'
+ if(switchDue())return LANG[L].name+' ✓ · Danach '+LANG[other()].name
+ return 'Täglich je 5 Minuten für den Streak'
+}
 function refreshClock(){
- const label=$('[data-clock]'),bar=$('[data-focus]')
- if(label&&label.textContent!==clockText())label.textContent=clockText()
- if(bar)bar.value=learned()
+ const title=$('[data-goal]')
+ if(!title)return
+ if(title.textContent!==goalText())title.textContent=goalText()
+ for(const l of ['en','fr']){
+ const el=$('[data-label="'+l+'"]')
+ if(el.textContent!==caption(l))el.textContent=caption(l)
+ $('[data-time="'+l+'"]').value=learned(l)
+ }
 }
 function tick(){
  if(!Q)return
  const now=performance.now(),elapsed=Math.min(now,inputAt+30000)-tickAt
  tickAt=now
- if(clockDate!==today()){clockDate=today();if(!R)render();refreshClock();return}
+ if(clockDate!==today()){clockDate=today();if(!R||R.over)render();refreshClock();return}
  if(!R||R.over||elapsed<=0||elapsed>2000||document.hidden||!document.hasFocus()||$('#mdl')){refreshClock();return}
  const d=dayRec(clockDate),before=learned()
- d.focusMs=before+elapsed
- const inc=Math.floor(d.focusMs/1000)-Math.floor(before/1000)
+ d[L].focusMs=before+elapsed
+ const inc=Math.floor(learned()/1000)-Math.floor(before/1000)
  d.sec+=inc;d[L].sec+=inc
- if(before<goalMs&&d.focusMs>=goalMs){
- Q.gems+=10;save();flushIdb();sound(true);confetti();toast('10 Minuten geschafft! +10 💎',3500)
- }else if(Math.floor(before/5000)!==Math.floor(d.focusMs/5000))save()
+ if(before<goalMs&&done(L)){
+ if(both()){
+ Q.days[clockDate]=Math.max(1,Q.days[clockDate]||0)
+ Q.fire=Math.max(Q.fire||0,streak())
+ if(!d.duoPaid){Q.gems+=10;d.duoPaid=true}
+ sound(true);confetti();toast('Beide geschafft! Streak gesichert · +10 💎',3400)
+ }else{sound(true);toast(LANG[L].name+' geschafft! Nach der Runde geht’s mit '+LANG[other()].name+' weiter.',3300)}
+ save();flushIdb()
+ }else if(Math.floor(before/5000)!==Math.floor(learned()/5000))save()
  refreshClock()
 }
 function resumeClock(){tick();inputAt=tickAt=performance.now();refreshClock()}
@@ -1049,13 +1096,13 @@ function intro(t){
 
 function home(){
  const n=Q[L]%5,k=Math.floor(Q[L]/5),w=worlds[k%worlds.length]
- return `<div class="map">${scene(w)}<div class="title"><div class="tag">Welt ${k+1} · ${LANG[L].name}</div><h1>${w[0]}</h1></div>
+ return `${meter()}<div class="map">${scene(w)}<div class="title"><div class="tag">Welt ${k+1} · ${LANG[L].name}</div><h1>${w[0]}</h1></div>
  ${[[200,400],[298,335],[167,289],[111,215],[207,124]].map(([x,y],j)=>`<button aria-label="${missions[j]}" class="node ${j===n?'here':j<n?'done':''}" style="left:${x/4}%;top:${y/4.7}%" data-act="node" data-v="${j}">${j<n?'✓':j===n?'▶':['★','◆','🎁','⚡','🏆'][j]}</button>`).join('')}
  <div class="friend">${avatar()}</div></div>
  <div class="panel"><div class="row"><strong>${missions[n]}</strong><small>Etappe ${n+1} von 5</small></div>
- ${btn('start','▶ &nbsp; '+(Q.days[today()]?'Weiterspielen':'Jetzt spielen')+' · 2 Min.','','primary wide')}
- ${btn('fresh','Nur neue Vokabeln lernen','','wide fresh')}${meter()}</div>
- <div class="row"><small>${Q.days[today()]?'✓ Tagesziel geschafft':'Eine Runde fürs Tagesziel'}</small>${btn('go','Level '+(1+Math.floor(Q.xp/100))+' ›','club','plain')}</div>
+ ${btn('start','▶ &nbsp; '+(both()?'Weiterspielen':'Jetzt spielen')+' · '+LANG[L].name,'','primary wide')}
+ ${btn('fresh','Nur neue Vokabeln lernen','','wide fresh')}</div>
+ <div class="row"><small>${both()?'✓ Tagesziel geschafft':'Beide Sprachen · +10 💎'}</small>${btn('go','Level '+(1+Math.floor(Q.xp/100))+' ›','club','plain')}</div>
  <div class="daily"><span style="font-size:30px">⚡</span><div><strong>Tagesbonus · +5 💎</strong><br><small>${challenge().hits>=challenge().target?'Geschafft! Diamanten eingesammelt.':challenge().target+' Treffer sammeln · '+challenge().hits+' geschafft'}</small></div></div>`
 }
 function render(){
@@ -1154,7 +1201,7 @@ function start(mode='',review=[]){
 const current=()=>R.tasks[R.i]
 const labels={choose:'Wähle die Übersetzung',match:'Verbinde die Wörter',sentence:'Baue den Satz',letters:'Sortiere die Buchstaben',gap:'Fülle die Lücke',write:'Schreibe auf ',forms:'Nenne die Formen'}
 function play(){
- if(R.over)return `<div class="card pop center"><div class="avatar">${avatar()}</div><h1>${R.boss?'Gipfel erreicht!':'Runde geschafft!'}</h1><p>${R.hits} Aufgaben direkt gelöst</p><h2>+${R.xp} XP　+${R.gems} 💎</h2><p>${R.bonus}</p><p>✓ Tagesziel geschafft${R.best>=3?' · Beste Combo ×'+R.best:''}</p>${meter()}${R.missed.size?btn('review','Knifflige Wörter üben · '+R.missed.size,'','wide'):''}${btn('more',R.mode==='review'||R.mode==='fresh'&&!pool().some(freshWord)?'Normal weiterspielen':R.mode==='fresh'?'Weitere neue Wörter':'Noch eine Runde','','primary wide')}${btn('home','Zur Karte','','wide')}</div>`
+ if(R.over)return `<div class="card pop center"><div class="avatar">${avatar()}</div><h1>${R.boss?'Gipfel erreicht!':'Runde geschafft!'}</h1><p>${R.hits} Aufgaben direkt gelöst</p><h2>+${R.xp} XP　+${R.gems} 💎</h2><p>${R.bonus}</p><p>${R.best>=3?'Beste Combo ×'+R.best:''}</p>${meter()}${R.missed.size?btn('review','Knifflige Wörter üben · '+R.missed.size,'','wide'):''}${switchDue()?btn('course','Weiter mit '+LANG[other()].name,other(),'primary wide'):btn('more',R.mode==='review'||R.mode==='fresh'&&!pool().some(freshWord)?'Normal weiterspielen':R.mode==='fresh'?'Weitere neue Wörter':'Noch eine Runde','','primary wide')}${btn('home','Zur Karte','','wide')}</div>`
  const t=current(),k=t.kind
  if(t.intro)return intro(t)
  let body=''
@@ -1204,8 +1251,8 @@ function next(){
  if(++R.i===R.tasks.length){
  const {target,hits}=challenge(),earned=hits<target&&hits+R.hits>=target
  Q.daily={date:today(),hits:hits+R.hits}
- const d=today(),first=!Q.days[d],chest=!R.mode&&Q[L]%5===2,bonus=chest?rnd([5,10,15]):0
- Q.days[d]=(Q.days[d]||0)+1;Q.fire=Math.max(Q.fire||0,streak())
+ const d=today(),first=!S.days[d].rounds&&!Q.days[d],chest=!R.mode&&Q[L]%5===2,bonus=chest?rnd([5,10,15]):0
+ S.days[d].rounds=(S.days[d].rounds||0)+1
  R.gems=5+(earned?5:0)+(first?5:0)+bonus;R.xp=15+R.hits*3+(R.boss?10:0)
  R.bonus=[earned?'Trefferbonus +5 💎':'',first?'Erste Runde +5 💎':'',chest?'Schatztruhe +'+bonus+' 💎':'',Math.floor((Q.xp+R.xp)/100)>Math.floor(Q.xp/100)?'Levelaufstieg!':''].filter(Boolean).join(' · ')
  Q.rounds++;if(!R.mode)Q[L]++;Q.gems+=R.gems;Q.xp+=R.xp
@@ -1224,6 +1271,7 @@ Object.assign(actions,{
  go,home:()=>go('home'),lang:()=>openModal('<h2>Sprache wählen</h2>'+['en','fr'].map(l=>btn('language',LANG[l].flag+' '+LANG[l].name,l,'wide '+(l===L?'on':''))).join('')),
  language:v=>{L=S.set.lang=v;closeModal();go(view)},
  unit:v=>{S.set.units[L]=[v];go('book')},all:()=>{S.set.units[L]=UNITS.filter(u=>u.lang===L).map(u=>u.id);go('book')},
+ course:v=>{const playNow=R?.over;L=S.set.lang=v;save();if(playNow)start();else render()},
  start:()=>start(),fresh:()=>start('fresh'),ready:()=>{current().intro=false;render();scrollTo(0,0)},
  units:()=>{closeModal();go('book')},review:()=>start('review',[...R.missed]),
  more:()=>start(R.mode==='review'||R.mode==='fresh'&&!pool().some(freshWord)?'':R.mode),write:()=>start('write'),forms:()=>start('forms'),
