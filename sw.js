@@ -1,7 +1,7 @@
 /* Service Worker: macht den Vokabeltrainer installierbar und offline nutzbar.
    Immer zuerst aus dem Internet laden (damit neue Versionen sofort ankommen),
    nur ohne Verbindung die zuletzt gespeicherte Kopie benutzen. */
-const CACHE = 'vokabeltrainer-lingoquest-3';
+const CACHE = 'vokabeltrainer-lingoquest-2';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => {
   self.skipWaiting();
