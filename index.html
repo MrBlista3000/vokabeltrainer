@@ -84,6 +84,39 @@ main:has(.map) .map{margin-top:0}
 main:has(.map) .map>svg{height:min(110vw,48svh,495px)}
 @media(max-width:470px){button.lane>div{display:block;text-align:center}button.lane span{display:block;font-size:12px}button.lane{padding:4px}}
 @media(max-width:360px){.panel .primary{font-size:15px}}
+.daily.hub{width:100%;text-align:left;border:0;box-shadow:0 3px #f4e3a8;justify-content:space-between}
+.hub small{display:block;font-weight:600}.hub b{font-size:23px}
+details summary{cursor:pointer;padding:9px 0}
+.stamp{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#edf1fa;color:#4b6175}
+.won{background:#ffdf77;color:#793908;box-shadow:0 3px #dfa035}
+.node.crown{background:#ffd450;box-shadow:0 0 0 5px #ffe79799,0 6px #b77213}
+section.play .step.lit,.play progress.lit{accent-color:#ed8d05;filter:drop-shadow(0 0 5px #ffb53b);animation:shine 1s ease-in-out infinite alternate}
+@keyframes shine{to{filter:drop-shadow(0 0 2px #ffc758)}}
+.tile{min-height:74px;padding:8px;font-size:15px;overflow-wrap:anywhere}
+.tile.back{color:white;background:linear-gradient(140deg,#a596ff,#6542d6);border-color:#b7acff;font-size:23px}
+.pairs button,.vacant{display:grid;place-items:center;min-height:84px;font-size:15px;overflow-wrap:anywhere}
+.vacant{margin:12px auto;color:#159473}
+.chat{border-radius:24px;padding:15px;background:#d6eeef}
+.chat p{background:white;padding:12px;border-radius:16px 16px 16px 3px;max-width:90%;width:fit-content}
+.chat .mine{margin-left:auto;background:#6244d6;color:white;border-radius:16px 16px 3px 16px}
+.perfect{background:linear-gradient(#fff4c2,white 55%);border:2px solid #ffc743}
+.spark,.prize{color:#f59900;font-size:32px;animation:twirl .7s ease-out}.prize{font-size:72px}
+@keyframes twirl{from{transform:rotate(-25deg) scale(.25)}65%{transform:rotate(8deg) scale(1.25)}}
+.fly{position:fixed;top:56%;left:50%;z-index:20;pointer-events:none;animation:fly .85s ease-in both}
+@keyframes fly{0%{opacity:0}30%{opacity:1;transform:translate(var(--bend),-45px) scale(1.4)}95%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(.5);opacity:0}}
+.cheer{position:fixed;z-index:8;top:18%;left:50%;width:min(90vw,395px);transform:translateX(-50%);background:#4934b6;color:white;border-radius:24px;text-align:center;padding:18px;pointer-events:none;box-shadow:0 12px 40px #36316042;animation:show .38s ease-out}
+.cheer strong{font-size:24px}.major{background:#fff0aa;color:#744116;border:3px solid #ffba26}
+@keyframes show{from{opacity:0;transform:translate(-50%,30px)}}
+.boss{background:#fff0c7;padding:12px;border-radius:16px;text-align:center;font-weight:850}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.fly,.flake{display:none}}
+nav{gap:2px;padding-inline:5px}nav button{padding-inline:1px;min-width:0;font-size:clamp(10px,2.95vw,12px)}
+nav .arcade{color:#6847e7}nav .arcade svg{fill:#ece6ff}
+.boss{display:flex;align-items:center;justify-content:center;gap:12px;padding:7px 10px;background:linear-gradient(115deg,#ffeeb7,#ffdfb4);color:#653512}
+.boss svg{width:62px;flex-shrink:0;animation:hop 1.8s infinite}
+.boss em{font-size:20px;letter-spacing:5px;color:#996619;font-style:normal}
+.goldroute{background:linear-gradient(90deg,#ffdf78,#fff5c3);border:1px solid #ecbb3e;padding:10px;border-radius:16px;text-align:center}
+@media(max-height:740px){.play{gap:8px}.play .avatar{width:56px}.play .boss svg{width:44px}}
 </style></head><body><main></main><input hidden type=file id=imp accept=".json,application/json">
 <script type="text/plain" id="vokabeln">
 # ---------------- FRANZÖSISCH ----------------
@@ -470,7 +503,7 @@ close-up|Nahaufnahme|Close-ups are good when you want to show a person's face an
 
 <script>
 'use strict';
-const APP_VERSION = 'LingoQuest-2.2';
+const APP_VERSION = 'LingoQuest-2.3';
 /* ---------- Hilfsfunktionen ---------- */
 const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -610,7 +643,18 @@ function mergeStates(a, b) {
     ca.got = [...new Set([...(ca.got || []), ...(cb.got || [])])];
     ca.freezes = Math.max(ca.freezes || 0, cb.freezes || 0);
   }
-  if (b.quest && (!out.quest || b.quest.rounds > out.quest.rounds)) out.quest=b.quest;
+  if(b.quest){
+    const qa=out.quest,qb=b.quest
+    if(!qa)out.quest=qb
+    else{
+      const preferB=(qb.rounds||0)>(qa.rounds||0)||((qb.rounds||0)===(qa.rounds||0)&&(b.savedAt||0)>(a.savedAt||0))
+      const [old,latest]=preferB?[qa,qb]:[qb,qa]
+      const q=out.quest={...latest}
+      for(const field of ['days','levels','gold','badges','milestones','loot','ice'])q[field]={...old[field],...latest[field]}
+      for(const field of ['record','fire','peak','xp','en','fr'])q[field]=Math.max(old[field]||0,latest[field]||0)
+      q.races={en:Math.max(old.races?.en||0,latest.races?.en||0),fr:Math.max(old.races?.fr||0,latest.races?.fr||0)}
+    }
+  }
   return out;
 }
 /* --- IndexedDB (zweiter Speicher) --- */
@@ -975,17 +1019,18 @@ function setup(){
  if(!Number.isInteger(Q.hat)||!gear[Q.hat])Q.hat=0
  for(const k of ['en','fr','xp','gems','record','rounds'])if(!Number.isSafeInteger(Q[k])||Q[k]<0)Q[k]=0
  if(!Q.days||typeof Q.days!=='object')Q.days={}
- if(!Q.dualSince){Q.dualSince=today();save()}
+ if(!Q.dualSince)Q.dualSince=today()
+ initExtras();save()
  L=S.set.lang==='fr'?'fr':'en'
  for(const l of ['en','fr'])if(!S.set.units[l].length)S.set.units[l]=UNITS.filter(u=>u.lang===l).map(u=>u.id)
 }
 function avatar(i=Q.hero,h=Q.hat){
- const color=coats[i]
+ const color=coats[i],scarf=['#7455fc','#69bcec','#ff587c','#11af91'][Q.skin]||'#7455fc'
  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 155"><ellipse cx="76" cy="144" rx="55" ry="8" fill="#163456" opacity=".16"/>
  <g fill="${color}" stroke="#342e50" stroke-width="4" stroke-linejoin="round">
  <path d="M92 135Q149 147 142 86Q134 101 114 99Q90 98 92 135"/><path fill="#fff5df" d="M141 88Q137 99 118 100L129 108L123 113L137 116Q145 103 141 88"/>
  <path d="M51 89Q18 153 65 143L72 136Q83 151 105 141Q116 135 94 91"/><ellipse cx="72" cy="119" rx="17" ry="18" fill="#fff6de" stroke="none"/>
- <path fill="#5349be" d="M43 91L12 105L25 110L20 125L65 100"/><path fill="#7455fc" d="M43 90Q70 97 103 90L102 104Q76 119 43 103Z"/>
+ <path fill="#5349be" d="M43 91L12 105L25 110L20 125L65 100"/><path fill="${scarf}" d="M43 90Q70 97 103 90L102 104Q76 119 43 103Z"/>
  ${[0,1].map(j=>`<g transform="${j?'translate(146) scale(-1 1)':''}"><path d="${['M23 70Q9 35 15 16Q37 18 58 47','M30 66Q4 -6 33 4Q51 9 49 59','M17 58Q-2 17 34 25Q54 28 55 56','M27 67Q-6 34 21 29Q52 21 54 52'][i]}"/><path d="M26 53L24 31L44 46" fill="#ffb5a0" stroke="none"/></g>`).join('')}
  <path d="M24 49Q41 29 62 32L59 24L76 30L86 21L87 32Q118 31 126 62L136 73L126 75L132 82Q115 103 74 103Q33 103 13 83L20 77L9 74Z"/>
  <path d="M19 79Q28 54 58 75Q73 84 89 74Q117 55 127 79Q110 101 72 101Q36 100 19 79" fill="#fff6df" stroke="none"/>
@@ -1015,7 +1060,7 @@ function streak(){
  const earned=d=>d<Q.dualSince?Q.days[d]:both(d)
  let n=0,d=today()
  if(!earned(d))d=addDays(d,-1)
- while(earned(d)||S.days[d]?.frozen){n++;d=addDays(d,-1)}
+ while(earned(d)||Q.ice[d]||S.days[d]?.frozen){if(earned(d))n++;d=addDays(d,-1)}
  return n
 }
 function challenge(){
@@ -1062,7 +1107,8 @@ function tick(){
  if(!Q)return
  const now=performance.now(),elapsed=Math.min(now,inputAt+30000)-tickAt
  tickAt=now
- if(clockDate!==today()){clockDate=today();if(!R||R.over)render();refreshClock();return}
+ if(clockDate!==today()){clockDate=today();dailyCheck();if(!R||R.over)render();refreshClock();return}
+ if(R?.mode==='race'&&!R.over&&R.remaining<=30&&now-inputAt>=30000&&!document.hidden&&document.hasFocus()&&!$('#mdl')){raceTime(30);return}
  if(!R||R.over||elapsed<=0||elapsed>2000||document.hidden||!document.hasFocus()||$('#mdl')){refreshClock();return}
  const d=dayRec(clockDate),before=learned()
  d[L].focusMs=before+elapsed
@@ -1073,11 +1119,11 @@ function tick(){
  Q.days[clockDate]=Math.max(1,Q.days[clockDate]||0)
  Q.fire=Math.max(Q.fire||0,streak())
  if(!d.duoPaid){Q.gems+=10;d.duoPaid=true}
- sound(true);confetti();toast('Beide geschafft! Streak gesichert · +10 💎',3400)
+ awardDay()
  }else{sound(true);toast(LANG[L].name+' geschafft! Nach der Runde geht’s mit '+LANG[other()].name+' weiter.',3300)}
  save();flushIdb()
  }else if(Math.floor(before/5000)!==Math.floor(learned()/5000))save()
- refreshClock()
+ refreshClock();raceTime(elapsed)
 }
 function resumeClock(){tick();inputAt=tickAt=performance.now();refreshClock()}
 function pauseClock(){inputAt=-Infinity;if(R&&!R.over){save();flushIdb()}}
@@ -1085,7 +1131,7 @@ for(const type of ['pointerdown','input','keydown'])document.addEventListener(ty
 window.addEventListener('blur',pauseClock)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseClock()})
 window.addEventListener('pagehide',pauseClock)
-setInterval(tick,500)
+setInterval(tick,200)
 function intro(t){
  const c=t.c
  return `<section class="play">${meter()}<div class="row">${btn('quit','✕','','plain')}<strong>Neues Wort · ${R.i+1} von ${R.count}</strong></div>
@@ -1095,22 +1141,24 @@ function intro(t){
 }
 
 function home(){
- const n=Q[L]%5,k=Math.floor(Q[L]/5),w=worlds[k%worlds.length]
+ const n=Q[L]%5,k=Math.floor(Q[L]/5),w=worlds[k%worlds.length].slice()
+ if(Q.skin===4)w.splice(1,3,"#ffb9b2","#ffd989","#d67680")
+ if(Q.skin===5)w.splice(1,3,"#9691f7","#bce3ff","#635cc5")
  return `${meter()}<div class="map">${scene(w)}<div class="title"><div class="tag">Welt ${k+1} · ${LANG[L].name}</div><h1>${w[0]}</h1></div>
- ${[[200,400],[298,335],[167,289],[111,215],[207,124]].map(([x,y],j)=>`<button aria-label="${missions[j]}" class="node ${j===n?'here':j<n?'done':''}" style="left:${x/4}%;top:${y/4.7}%" data-act="node" data-v="${j}">${j<n?'✓':j===n?'▶':['★','◆','🎁','⚡','🏆'][j]}</button>`).join('')}
+ ${[[200,400],[298,335],[167,289],[111,215],[207,124]].map(([x,y],j)=>`<button aria-label="${missions[j]}" class="node ${j===n?'here':j<n?(Q.gold[L+(k*5+j)]?'done crown':'done'):''}" style="left:${x/4}%;top:${y/4.7}%" data-act="node" data-v="${j}">${j<n?(Q.gold[L+(k*5+j)]?'👑':'✓'):j===n?'▶':['★','◆','🎁','⚡','🏆'][j]}</button>`).join('')}
  <div class="friend">${avatar()}</div></div>
  <div class="panel"><div class="row"><strong>${missions[n]}</strong><small>Etappe ${n+1} von 5</small></div>
  ${btn('start','▶ &nbsp; '+(both()?'Weiterspielen':'Jetzt spielen')+' · '+LANG[L].name,'','primary wide')}
  ${btn('fresh','Nur neue Vokabeln lernen','','wide fresh')}</div>
  <div class="row"><small>${both()?'✓ Tagesziel geschafft':'Beide Sprachen · +10 💎'}</small>${btn('go','Level '+(1+Math.floor(Q.xp/100))+' ›','club','plain')}</div>
- <div class="daily"><span style="font-size:30px">⚡</span><div><strong>Tagesbonus · +5 💎</strong><br><small>${challenge().hits>=challenge().target?'Geschafft! Diamanten eingesammelt.':challenge().target+' Treffer sammeln · '+challenge().hits+' geschafft'}</small></div></div>`
+ <button class="daily hub row" data-act="go" data-v="club"><b>⚡</b><span>Tagesmissionen<small>${Q.boost?'⚡ Doppelte XP bereit':challenge().hits>=challenge().target?'✓ Trefferbonus gesammelt':challenge().target+' Treffer für 5 💎 · '+challenge().hits+' geschafft'}</small></span><b>›</b></button>`
 }
 function render(){
- const nav=['home','book','club','settings']
+ const nav=['home','book','arcade','club','settings']
  $('main').innerHTML=(!storageOK?'<p>Browserspeicher eingeschränkt. Bitte den Lernstand sichern.</p>':'')+(R?play():`
  <header><b>Lingo<i>Quest</i></b>${btn('lang',LANG[L].flag+' '+L.toUpperCase()+' ▾')} ${btn('go','🔥 '+streak()+'　💎 '+Q.gems,'club','plain')}</header>
  ${({home,book,club,settings})[view]()}
- <nav>${nav.map((v,i)=>btn('go',`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"><path d="${icons[i]}"/></svg>`+['Reise','Wörter','Erfolge','Optionen'][i],v,v===view?'on':'')).join('')}</nav>`)
+ <nav>${nav.map((v,i)=>btn(v==='arcade'?'arcade':'go',`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"><path d="${i===2?'M8 5h8q4 0 5 6l1 6q0 5-6-1H8q-6 6-6 1l1-6q1-6 5-6ZM6 11h4m-2-2v4m7-2h.1m2.8-2h.1':icons[i>2?i-1:i]}"/></svg>`+['Reise','Wörter','Spiele','Erfolge','Optionen'][i],v,v===view?'on':v==='arcade'?'arcade':'')).join('')}</nav>`)
  if(view==='settings'&&!R)fillSnaps()
 }
 function book(){
@@ -1123,26 +1171,387 @@ function book(){
 }
 function club(){
  return `<h1>Deine Erfolge</h1><div class="card center"><div class="avatar">${avatar()}</div><h2>${team[Q.hero]} · Level ${1+Math.floor(Q.xp/100)}</h2><progress max="100" value="${Q.xp%100}"></progress><p>${Q.xp} XP · 💎 ${Q.gems} · 🔥 ${streak()} Tage</p><small>Rekord: ${Q.record} Treffer am Stück</small></div>
- <h2>Dein Team</h2><p class="small">Deine Diamanten bleiben beim Freischalten erhalten.</p><div class="grid">${team.map((name,i)=>btn('hero','<div class="avatar">'+avatar(i,0)+'</div>'+name+(Q.gems<i*30?' · '+i*30+' 💎':''),i,i===Q.hero?'on':'')).join('')}</div>
- <h3>Outfits</h3><div class="grid">${gear.map((name,i)=>btn('hat',name+(Q.gems<i*15?' · '+i*15+' 💎':''),i,i===Q.hat?'on':'')).join('')}</div>
+ ${dashboard()}<h2>Dein Team</h2><p class="small">Deine Diamanten bleiben beim Freischalten erhalten.</p><div class="grid">${team.map((name,i)=>btn('hero','<div class="avatar">'+avatar(i,0)+'</div>'+name+(permanent()<i*30?' · '+i*30+' 💎':''),i,i===Q.hero?'on':'')).join('')}</div>
+ <h3>Outfits</h3><div class="grid">${gear.map((name,i)=>btn('hat',name+(permanent()<i*15?' · '+i*15+' 💎':''),i,i===Q.hat?'on':'')).join('')}</div>
  <div class="card"><h3>Abzeichen</h3>${['🌱 Erste Runde','🔥 Drei Tage in Folge','⚡ Fünf Treffer am Stück','🌍 Beide Sprachen','🏆 Gipfelsieg'].map((t,i)=>[Q.rounds,Q.fire>=3,Q.record>=5,Q.en&&Q.fr,Math.max(Q.en,Q.fr)>=5][i]?'<p>'+t+'</p>':'').join('')||'Spiele eine Runde für dein erstes Abzeichen.'}</div>`
 }
 function settings(){
  return `<h1>Optionen</h1><div class="card">${btn('toggle','Klänge · '+(Q.sound?'An':'Aus'),'sound','wide')}${btn('toggle','Vibration · '+(Q.buzz?'An':'Aus'),'buzz','wide')}${btn('kbd','Handytastatur · '+(S.set.kbd==='system'?'System':'LingoQuest'),'','wide')}${installEvt?btn('install','App installieren','','primary wide'):''}</div>
  <div class="card"><h2>Lernstand</h2><p>${stats(S).words} Wörter geübt · ${stats(S).days} Lerntage</p>${btn('backup','Lernstand sichern','','wide')}${btn('restore','Lernstand laden','','wide')}<details><summary>Automatische Kopien</summary><div id="snaps"></div></details></div>`
 }
-function sound(win=false){
- try{if(Q.buzz)navigator.vibrate?.(16)
+const thresholds=[3,7,14,30,100]
+const leagues=['Bronze','Silber','Gold','Saphir','Diamant']
+const medals=['❄️ Schneekristall','💜 Amethyst','🌱 Frühlingsblatt','🌷 Tulpe','🦋 Falter','🍓 Erdbeere','☀️ Sonnenstrahl','🐚 Muschel','🍎 Apfel','🍁 Ahorn','🌠 Sternschnuppe','🌲 Winterwald']
+const extras=['Mondschal','Korallenschal','Smaragdschal','Abendrot','Sternennacht']
+const permanent=()=>Math.max(Q.peak||0,Q.gems)
+const goalDay=d=>d<Q.dualSince?!!Q.days[d]:both(d)
+function initExtras(){
+ Q.peak=permanent()
+ for(const k of ['ice','levels','gold','badges','milestones','loot','races'])if(!Q[k]||typeof Q[k]!=='object')Q[k]={}
+ if(!Number.isInteger(Q.skin)||Q.skin<0||Q.skin>extras.length)Q.skin=0
+ if(!Number.isInteger(Q.jokers)||Q.jokers<0||Q.jokers>2)Q.jokers=0
+ if(!Q.jokerCheck)Q.jokerCheck=today()
+ dailyCheck()
+}
+let checkedDate=''
+function dailyCheck(){
+ const t=today()
+ if(checkedDate===t&&Q.jokerCheck===t)return
+ checkedDate=t
+ if(Q.jokerCheck<t){
+ let d=addDays(t,-1)
+ const gaps=[]
+ while(!goalDay(d)&&gaps.length<=Q.jokers){
+ if(!Q.ice[d]&&!S.days[d]?.frozen)gaps.push(d)
+ d=addDays(d,-1)
+ }
+ if(gaps.length&&gaps.length<=Q.jokers&&goalDay(d)){
+ for(const gap of gaps){Q.jokers--;Q.ice[gap]=true}
+ toast('🛡 '+(gaps.length===1?'Joker eingesetzt':'Zwei Joker eingesetzt')+'. Deine Serie läuft weiter!',3900)
+ }
+ Q.jokerCheck=t;save()
+ }
+}
+function monthDays(m){return Object.keys(S.days).filter(d=>d.startsWith(m)&&both(d)).length}
+function awardDay(){
+ const n=streak(),m=today().slice(0,7),notes=['Beide Sprachen · +10 💎']
+ if(thresholds.includes(n)&&!Q.milestones[n]){
+ Q.milestones[n]=true;Q.gems+=n;notes.push('🔥 '+n+' Lerntage in Folge · +'+n+' 💎')
+ }
+ if(monthDays(m)>=5&&!Q.badges[m]){
+ Q.badges[m]=true;notes.push('Monatsabzeichen · '+medals[Number(m.slice(5))-1])
+ }
+ Q.peak=permanent()
+ cheer(notes.length>1?'Meilenstein!':'Tagesziel geschafft!',notes.join(' · '),true)
+}
+function dayTasks(d=S.days[today()]||{}){
+ const n=parseD(today()).getDay()
+ return [['Wörter richtig schreiben',d.writes||0,3+n%3],['Treffer am Stück',d.best||0,3+n%3],['Runden abschließen',d.rounds||0,2+n%2]]
+}
+function payTasks(d,notes){
+ d.rewards??={}
+ dayTasks(d).forEach(([name,n,total],i)=>{
+ if(n>=total&&!d.rewards[i]){d.rewards[i]=true;R.gems+=3;notes.push('✓ '+name+' · +3 💎')}
+ })
+}
+function summary(start){
+ const s={days:0,xp:0,hits:0,rounds:0,best:0,en:0,fr:0,words:new Set()}
+ for(let i=0;i<7;i++){
+ const date=addDays(start,i),d=S.days[date]||{}
+ if(goalDay(date))s.days++
+ s.xp+=d.xp||0;s.hits+=d.ok||0;s.rounds+=d.rounds||0;s.best=Math.max(s.best,d.best||0)
+ for(const l of ['en','fr'])s[l]+=learned(l,date)
+ for(const id of d.vocab||[])s.words.add(id)
+ }
+ return s
+}
+function bestBefore(start){
+ return Object.entries(S.days).reduce((max,[d,day])=>d<start?Math.max(max,day.best||0):max,0)
+}
+function recap(start){
+ const x=summary(start),last=summary(addDays(start,-7))
+ return `<h3>${fmtDate(start)} – ${fmtDate(addDays(start,6))}</h3>
+ <p>🇬🇧 ${mmss(Math.floor(x.en/1000))} Min.　🇫🇷 ${mmss(Math.floor(x.fr/1000))} Min.</p>
+ <p>${x.words.size} Wörter geübt · ${x.hits} Treffer<br>${x.rounds} Runden · ${x.xp} XP</p>
+ <p>Beste Combo ×${x.best} ${x.best>bestBefore(start)&&x.best?'✨ Persönlicher Rekord':x.best>last.best&&last.best?'✨ Mehr als letzte Woche':''}</p>
+ <small>${leagues[Math.min(4,x.days)]} · ${x.days} Tage mit beiden Sprachen</small>`
+}
+function dashboard(){
+ const start=weekStart(today()),x=summary(start),tier=Math.min(4,x.days),m=today().slice(0,7)
+ return `<section class="card"><h2>Heute</h2>
+ ${dayTasks().map(([name,n,total])=>`<div class="row"><small>${name}</small><b>${n>=total?'✓ +3 💎':n+' / '+total}</b></div><progress max="${total}" value="${n}"></progress>`).join('')}
+ <small>Die Diamanten erhältst du am Rundenende. Ab drei Aufgaben und 90 % Treffern gibt es doppelte XP in der nächsten Runde.</small>
+ ${btn('arcade','🎮 Minispiele','','wide primary')}${btn('legends','👑 Legendäre Etappen','','wide')}</section>
+ <section class="card"><h2>🏆 ${leagues[tier]}liga</h2>
+ <p>${tier<4?'Noch ein Tag mit beiden Sprachen bis '+leagues[tier+1]+'.':'Spitze! Diamantliga erreicht.'}</p>
+ <progress max="4" value="${x.days}"></progress><small>Jeden Montag beginnt deine eigene Liga neu. Jeder Tag mit 5 + 5 Minuten bringt dich eine Liga höher.</small>
+ <details><summary>Wochenrückblick</summary>${recap(start)}<hr>${recap(addDays(start,-7))}<small>Wörter und XP werden ab diesem Update gezählt.</small></details></section>
+ <section class="card"><h2>🔥 ${streak()} Tage</h2><p>Rekord · ${Q.fire||0} Tage</p>
+ <div class="row">${thresholds.map(n=>`<strong class="stamp ${Q.milestones[n]||Q.fire>=n?'won':''}">${n}</strong>`).join('')}</div>
+ <p>🛡 ${Q.jokers} von 2 Jokern</p><small>Pro verpasstem Tag wird ein Joker eingesetzt, wenn das deine Serie rettet. Der Pausentag zählt nicht als Lerntag. Freigeschaltete Looks bleiben dir erhalten.</small>
+ ${Q.jokers<2?btn('buy','Joker kaufen · 25 💎','','wide'):''}
+ <h3>Monatsabzeichen</h3><p>${medals[parseD(today()).getMonth()]} · ${Math.min(5,monthDays(m))}/5 Tage</p><small>Schaffe beide Ziele an fünf Tagen im Monat.</small>
+ ${Object.keys(Q.badges).sort().reverse().map(k=>'<p>✓ '+esc(k)+' · '+esc(medals[Number(k.slice(5))-1])+'</p>').join('')}</section>
+ <div class="card"><h2>🎁 Truhenfunde</h2><p class="small">In jeder dritten Etappe einer Welt warten Diamanten und ein neuer Fund. Abendrot und Sternennacht sind seltene Kartenfarben.</p>
+ ${btn('skin','Klassischer Look','0','wide '+(!Q.skin?'on':''))}
+ ${extras.map((name,i)=>Q.loot[i+1]?btn('skin',name,i+1,'wide '+(Q.skin===i+1?'on':'')):'').join('')}</div>`
+}
+function chestPrize(notes){
+ const rare=[4,5].filter(i=>!Q.loot[i]),normal=[1,2,3].filter(i=>!Q.loot[i])
+ const id=rnd(rare.length&&(!normal.length||Math.random()<.25)?rare:normal)
+ const amount=rnd([5,10,15]);R.gems+=amount
+ R.prize='+'+amount+' 💎'
+ if(id){Q.loot[id]=true;R.prize+=' · '+extras[id-1]+(id>=4?' (selten)':'')}
+ notes.push('🎁 '+R.prize)
+}
+function sound(kind=false){
+ try{
+ if(Q.buzz&&kind!=='tap')navigator.vibrate?.(kind===true?[18,30,20]:12)
  if(!Q.sound)return
  ac??=new AudioContext();ac.resume()
- ;(win?[523,659,784,1047]:[587,784]).forEach((f,i)=>{const a=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.1;a.frequency.value=f;g.gain.setValueAtTime(.055,t);g.gain.exponentialRampToValueAtTime(.0001,t+.25);a.connect(g).connect(ac.destination);a.start(t);a.stop(t+.26)})
+ const f=392*2**(Math.min(12,Math.max(0,(R?.run||1)-1))/12)
+ const seq=kind==='tap'?[680]:kind==='soft'?[349,294]:kind==='star'?[523,659,784,1047,1319,1568]:kind===true?[523,659,784,1047]:kind==='pair'?[494,740]:[f,f*1.5]
+ seq.forEach((v,i)=>{const a=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.079;a.type=i%2?'triangle':'sine';a.frequency.value=v;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(kind==='tap'?.014:.046,t+.009);g.gain.exponentialRampToValueAtTime(.0001,t+(kind==='tap'?.07:.31));a.connect(g).connect(ac.destination);a.start(t);a.stop(t+.32)})
  }catch{}
 }
+function cheer(title,detail,large=false){
+ const el=document.createElement('div');el.className='cheer'+(large?' major':'');el.setAttribute('role','status')
+ el.innerHTML='<strong>'+esc(title)+'</strong><br>'+esc(detail)
+ document.body.append(el);sound(large?'star':true);confetti();setTimeout(()=>el.remove(),large?3400:1900)
+}
+function flyingGems(){
+ const dest=$('[data-wallet]')?.getBoundingClientRect()
+ if(!dest||matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ for(let i=0;i<6;i++){
+ const g=document.createElement('span');g.className='fly';g.textContent='💎'
+ g.style.setProperty('--dx',(dest.left+dest.width/2-innerWidth/2)+'px');g.style.setProperty('--dy',(dest.top-innerHeight*.56)+'px')
+ g.style.setProperty('--bend',(Math.random()*190-95)+'px');g.style.animationDelay=i*.09+'s'
+ document.body.append(g);setTimeout(()=>g.remove(),1650)
+ }
+}
+const games={flash:'⚡ Blitz-Matching',race:'⏱ Zeitrennen',memory:'🃏 Wort-Memory',detect:'🔍 Fehlerdetektiv',chat:'💬 Chatgeschichten'}
+const descriptions={flash:'Verbinde die Paare. Neue Wörter rücken nach.',race:'30 Sekunden mit bekannten Wörtern',memory:'Finde die verdeckten Wortpaare.',detect:'Entdecke den Schreibfehler.',chat:'Antworte in einem kurzen Gespräch.'}
+const stories={
+ en:[
+ ['Kinoabend',['Are you free on Friday?','Yes, after school!','It’s in my bag.','I’m twelve.'],['Great! What film do you want to see?','How about a comedy?','It’s my bike.','At five o’clock.'],['Where shall we meet?','Outside the cinema.','I like music.','On Saturday.']],
+ ['Das verlorene Handy',['I can’t find my phone. Can you help?','Sure! What colour is it?','My birthday is in June.','I go by bus.'],['It’s blue. Can you call me?','Yes, I’ll call you now.','It’s my favourite film.','It’s raining.'],['I can hear it under the sofa!','Great, you found it!','Nice to meet you.','I’m from London.']],
+ ['Am Bahnhof',['Which train goes to London?','The train on platform two.','My sister is funny.','I play tennis.'],['What time does it leave?','At half past nine.','By bike.','In the garden.'],['Do we need tickets?','Yes, let’s buy them here.','My bag is red.','It’s sunny.']]
+ ],
+ fr:[
+ ['Nach der Schule',['Salut ! Ça va ?','Oui, très bien !','Il est midi.','À Paris.'],['Tu aimes la musique ?','Oui, j’adore le rap !','J’ai onze ans.','Voici ma mère.'],['On écoute une chanson ?','Oui, bonne idée !','C’est un stylo.','Elle habite à Lyon.']],
+ ['Die neue Freundin',['Bonjour ! Comment tu t’appelles ?','Je m’appelle Lou.','J’ai un vélo.','Il est huit heures.'],['Tu as quel âge ?','J’ai douze ans.','Je suis à Paris.','Elle danse.'],['Tu habites où ?','À Marseille.','J’aime le sport.','C’est mon frère.']],
+ ['Im Café',['Tu veux manger quelque chose ?','Oui, un sandwich, merci.','Je joue au foot.','C’est ma sœur.'],['Et comme boisson ?','Un jus de pomme, s’il te plaît.','Un cahier rouge.','Il a dix ans.'],['On mange ici ou au parc ?','Au parc !','Il est gentil.','J’aime chanter.']]
+ ]}
+function arcade(){
+ openModal(`<h2>Minispiele · ${LANG[L].name}</h2><p class="small">Auch hier zählen deine Lernminuten.</p>${Object.keys(games).map(k=>btn('game',games[k]+'<br><small>'+descriptions[k]+'</small>',k,'wide')).join('')}${btn('mclose','Zurück','','plain wide')}`)
+}
+function uniquePairs(list){
+ const out=[]
+ for(const c of list)if(!out.some(x=>x.q===c.q||x.a===c.a))out.push(c)
+ return out
+}
+function typo(c){
+ const chars=[...c.q],idx=shuffle(chars.map((x,i)=>i).filter(i=>/\p{L}/u.test(chars[i])))
+ for(const i of idx){
+ const bad=chars.slice();bad.splice(i,0,chars[i]);const word=bad.join('')
+ if(!CARDS.some(x=>x.lang===L&&x.q===word))return word
+ }
+ return c.q+'x'
+}
+function beginGame(mode,storyIndex){
+ closeModal()
+ if(mode==='chat'&&storyIndex===undefined){
+ openModal('<h2>Chat auswählen</h2>'+stories[L].map(([title],i)=>btn('story',title,i,'wide')).join('')+btn('arcade','Zurück','','plain wide'));return
+ }
+ const list=uniquePairs(shuffle(pool())),known=list.filter(c=>prog(c.id).ok>0)
+ if(mode==='race'&&known.length<3){
+ openModal('<h2>Dein erstes Rennen</h2><p>Für das Rennen brauchst du drei schon richtig beantwortete Wörter in deiner Auswahl. Im Mix kannst du sie kennenlernen.</p>'+btn('mix','Mix starten','','primary wide')+btn('arcade','Andere Spiele','','wide'));return
+ }
+ if(['flash','memory','detect'].includes(mode)&&list.length<2){toast('Wähle unter Wörter eine größere Einheit.');return}
+ const deck=list.slice(0,mode==='memory'?4:mode==='flash'?9:5)
+ const g={mode,deck,known,storyIndex,game:true,missed:new Set(),best:0,hits:0,run:0,i:0,errors:0,tasks:[],history:[],hidden:[],locked:false}
+ if(mode==='chat'){
+ const [title,...lines]=stories[L][storyIndex];g.title=title
+ g.tasks=lines.map(([ask,sol,...rest])=>({ask,sol,choices:shuffle([sol,...rest])}))
+ }
+ if(mode==='detect')g.tasks=deck.map(c=>{
+ const wrong=typo(c)
+ return {c,ask:'Welche Schreibweise ist falsch?',sol:wrong,choices:shuffle([wrong,...list.filter(x=>x!==c).slice(0,2).map(x=>x.q)])}
+ })
+ if(mode==='memory')g.tiles=shuffle(deck.flatMap(c=>['q','a'].map(side=>({c,side}))))
+ if(mode==='flash'){g.left=deck.slice(0,3);g.right=shuffle(g.left);g.cursor=g.left.length}
+ if(mode==='race'){g.remaining=30000;g.bag=[];raceQuestion(g)}
+ askPersist();resumeClock();R=g;render();scrollTo(0,0)
+}
+function raceQuestion(g){
+ if(!g.bag.length)g.bag=shuffle(g.known)
+ const c=g.bag.pop()
+ g.race={c,ask:c.q,sol:c.a,choices:shuffle([c.a,...shuffle(g.known.filter(x=>x!==c)).slice(0,2).map(x=>x.a)])}
+}
+function scoreGame(ok,c){
+ const d=dayRec(today())
+ for(const a of [d,d[L]]){a.n++;if(ok)a.ok++}
+ if(c){
+ noteWord(c)
+ if(R.mode==='race'||ok)grade(c,'choose',ok?'ok':'bad')
+ if(!ok)R.missed.add(c)
+ }
+ if(ok){R.hits++;R.run++;R.best=Math.max(R.best,R.run);Q.record=Math.max(Q.record,R.run);sound();if(R.run===3||R.run===6)toast('✨ Combo ×'+R.run,750)}
+ else{R.run=0;R.errors++;sound('soft')}
+ save()
+}
+function gameBody(){
+ const g=R,k=g.mode,t=g.tasks[g.i]
+ if(k==='memory'){
+ return '<p class="center">Finde Wort und Übersetzung.</p><div class="grid">'+g.tiles.map(({c,side},i)=>g.hidden.includes(i)?'<button disabled class="good tile">✓</button>':btn('memory',g.face?.includes(i)?esc(c[side]):'✦',i,'tile '+(g.face?.includes(i)?'on':'back'))).join('')+'</div>'
+ }
+ if(k==='flash'){
+ const col=(arr,k)=>'<div>'+arr.map((c,i)=>!c?'<div class="vacant">✓</div>':btn('flash',esc(c[k]),k+i,'wide '+(g.select===k+i?'on':''))).join('')+'</div>'
+ return '<p class="center">Verbinde die Paare.</p><div class="grid pairs">'+col(g.left,'q')+col(g.right,'a')+'</div>'
+ }
+ if(k==='race'){
+ const x=g.race
+ return `<div class="row"><strong data-race>${Math.ceil(g.remaining/1000)} s</strong><small>Rekord · ${Q.races[L]||0}</small></div><div class="card"><h2>${esc(x.ask)}</h2></div>${x.choices.map((v,i)=>btn('race',esc(v),i,'wide')).join('')}<p class="center" role="status">${esc(g.last||'Tippe die Übersetzung an.')}</p>`
+ }
+ const prompt=k==='chat'?`<div class="chat"><b>${esc(g.title)}</b>${g.history.map(x=>'<p>'+esc(x.ask)+'</p><p class="mine">'+esc(x.sol)+'</p>').join('')}<p>${esc(t.ask)}</p></div>`:'<div class="card"><h2>'+esc(t.ask)+'</h2></div>'
+ if(t.checked)return prompt+`<div class="card pop ${t.ok?'good':'hint'}"><b>${t.ok?'Genau!':'So passt es'}</b><p>${k==='chat'?esc(t.sol):esc(t.c.q)+' · '+esc(t.c.a)}</p></div>`+btn('advance','Weiter','','primary wide')
+ return prompt+t.choices.map((v,i)=>btn('pickGame',esc(v),i,'wide')).join('')
+}
+function gameView(){
+ const g=R,total=g.tasks.length||g.deck.length
+ return `<section class="play">${meter()}<div class="row">${btn('quit','✕','','plain')}<b>${games[g.mode]}</b><span>×${g.run}</span></div>
+ <div class="row"><progress max="${g.mode==='race'?30000:total}" value="${g.mode==='race'?g.remaining:g.tasks.length?g.i:g.hits}" class="${g.run>=3?'lit':''}" data-bar></progress><small>${g.hits} Treffer</small></div><div>${gameBody()}</div></section>`
+}
+function memoryTurn(i){
+ const g=R
+ if(g.locked||g.hidden.includes(i)||g.face?.includes(i))return
+ g.face=[...(g.face||[]),i]
+ if(g.face.length===1){sound('tap');render();return}
+ const [x,y]=g.face.map(j=>g.tiles[j]),ok=x.c===y.c
+ g.locked=true;render()
+ setTimeout(()=>{
+ if(R!==g||g.over)return
+ if(ok)g.hidden.push(...g.face)
+ g.face=[];g.locked=false;scoreGame(ok,ok?x.c:null)
+ if(g.hidden.length===g.tiles.length)finishRound();else render()
+ },ok?370:950)
+}
+function flashTurn(v){
+ const g=R,s=g.select
+ if(!s||s[0]===v[0]){g.select=s===v?null:v;sound('tap');render();return}
+ const a=+(s[0]==='q'?s:v)[1],b=+(s[0]==='a'?s:v)[1],c=g.left[a],ok=c===g.right[b]
+ g.select=null;scoreGame(ok,c)
+ if(ok){
+ const next=g.deck[g.cursor++];g.left[a]=next;g.right[b]=next
+ if(next){const j=rnd(g.right.map((x,i)=>i).filter(i=>i!==b));[g.right[b],g.right[j]]=[g.right[j],g.right[b]]}
+ }else toast('Versuch ein anderes Paar.',700)
+ if(g.hits===g.deck.length)finishRound();else render()
+}
+function pickGame(i){
+ const t=R.tasks[R.i];if(t.checked)return
+ t.checked=true;t.ok=t.choices[i]===t.sol;scoreGame(t.ok,t.c);render()
+}
+function advance(){
+ const t=R.tasks[R.i];if(!t.checked)return
+ R.history.push(t)
+ if(++R.i===R.tasks.length)finishRound();else render()
+}
+function raceTime(ms){
+ if(R.mode!=='race'||R.over)return
+ R.remaining=Math.max(0,R.remaining-ms)
+ const label=$('[data-race]');if(label)label.textContent=Math.ceil(R.remaining/1000)+' s'
+ const bar=$('[data-bar]');if(bar)bar.value=R.remaining
+ if(!R.remaining)finishRound()
+}
+function racePick(i){
+ tick();if(R.over)return
+ const x=R.race,ok=x.choices[i]===x.sol
+ scoreGame(ok,x.c);R.last=(ok?'✓ ':'')+x.ask+' · '+x.sol
+ raceQuestion(R);render()
+}
+function noteWord(c){
+ const d=dayRec(today());d.vocab??=[]
+ if(!d.vocab.includes(c.id))d.vocab.push(c.id)
+}
+function legends(){
+ const n=Q[L]
+ const route=Array.from({length:Math.ceil(n/5)},(_,i)=>i).reverse().map(w=>{
+ const slots=Array.from({length:Math.min(5,n-w*5)},(_,i)=>w*5+i)
+ return '<div class="goldroute">'+esc(worlds[w%5][0])+' · Welt '+(w+1)+'<br>'+slots.map(j=>Q.gold[L+j]?'👑':'○').join(' ─ ')+'</div>'+slots.map(i=>btn('gold',missions[i%5]+(Q.gold[L+i]?' 👑':'')+(Q.levels[L+i]?'':'<br><small>Frühere Etappe · bekannte Wörter</small>'),i,'wide')).join('')
+ }).join('')
+ openModal(`<h2>👑 Legendäre Etappen</h2><p>${LANG[L].name} · Schreibe mindestens 80 % beim ersten Versuch richtig, um Gold zu verdienen.</p>
+ ${!n?'<p>Schließe zuerst eine Etappe auf der Karte ab.</p>':''}
+ ${route}${btn('mclose','Schließen','','wide plain')}`)
+}
+function goldRound(i){
+ if(!Number.isInteger(i)||i<0||i>=Q[L])return
+ const ids=Q.levels[L+i]||[]
+ let deck=ids.map(id=>BYID[id]).filter(c=>c?.lang===L)
+ if(!deck.length)deck=shuffle(CARDS.filter(c=>c.lang===L&&prog(c.id).box)).slice(0,6)
+ if(!deck.length){toast('Übe zuerst Wörter in dieser Sprache.');return}
+ if(!ids.length)Q.levels[L+i]=deck.map(c=>c.id)
+ closeModal();start('gold',deck,i)
+}
+function finishRound(){
+ if(R.over)return
+ const d=dayRec(today()),first=!d.rounds&&!Q.days[today()],notes=[]
+ const total=R.game?R.hits+R.errors:R.initial
+ R.perfect=total>=3&&R.hits===total&&(R.game?!R.errors:R.tasks.length===total)
+ R.boosted=!!Q.boost&&total>0
+ if(R.boosted)Q.boost=false
+ if(total>=3&&R.hits/total>=.9)Q.boost=true
+ if(R.mode==='race'){
+ const last=Q.races[L]||0
+ if(R.hits>last){Q.races[L]=R.hits;notes.push('⚡ Neuer Rekord · '+R.hits+' Treffer')}
+ }
+ const {target,hits}=challenge(),earned=hits<target&&hits+R.hits>=target
+ Q.daily={date:today(),hits:hits+R.hits}
+ if(total)d.rounds=(d.rounds||0)+1
+ d.best=Math.max(d.best||0,R.best)
+ R.gems=(total?5:0)+(earned?5:0)+(first&&total?5:0)
+ R.xp=(total?15+R.hits*3+(R.boss?10:0):0)*(R.boosted?2:1)
+ if(first&&total)notes.push('Erste Runde +5 💎')
+ if(earned)notes.push('Trefferbonus +5 💎')
+ if(R.boss){const stars=R.tasks.slice(R.initial-3,R.initial).filter(t=>t.result==='ok').length
+ R.gems+=stars*2;notes.push('Gipfelduell · '+stars+' / 3 ⭐ · +'+stars*2+' 💎')}
+ if(R.perfect){R.gems+=3;notes.push('Perfekt +3 💎')}
+ if(R.boosted)notes.push('Doppelte XP erhalten')
+ if(Q.boost)notes.push('⚡ Nächste Runde · doppelte XP')
+ if(R.mode==='gold'){
+ const id=L+R.level
+ R.goldWin=R.tasks.slice(0,R.initial).filter(t=>t.result==='ok').length>=Math.ceil(.8*R.initial)
+ if(R.goldWin&&!Q.gold[id]){Q.gold[id]=true;R.gems+=15;notes.push('Krone gewonnen +15 💎')}
+ else if(!R.goldWin)notes.push('Noch ein Versuch? 80 % im ersten Anlauf bringen Gold.')
+ }
+ if(!R.mode){
+ const index=Q[L]
+ Q.levels[L+index]=[...new Set(R.tasks.flatMap(t=>(t.pairs||[t.c]).map(c=>c.id)))]
+ if(index%5===2)chestPrize(notes)
+ Q[L]++
+ }
+ if(total){Q.rounds++;payTasks(d,notes)}
+ if(Math.floor((Q.xp+R.xp)/100)>Math.floor(Q.xp/100))notes.push('Levelaufstieg!')
+ d.xp=(d.xp||0)+R.xp
+ Q.gems+=R.gems;Q.peak=permanent();Q.xp+=R.xp
+ R.bonus=notes.join(' · ');R.over=true;save();flushIdb()
+ render();scrollTo(0,0)
+ if(total){sound(R.perfect||R.goldWin?'star':true);confetti();flyingGems()}
+}
+function resultView(){
+ const title=R.goldWin?'Gold verdient!':R.boss?'Gipfel erreicht!':R.perfect?'Perfekte Runde!':R.mode==='race'?'Zeit ist um!':'Runde geschafft!'
+ return `<section class="card center pop ${R.perfect?'perfect':''}"><div class="row"><small>${LANG[L].name}</small><b data-wallet>💎 ${Q.gems}</b></div>
+ ${R.prize?'<div class="prize">🎁</div>':'<div class="avatar">'+avatar()+'</div>'}
+ <h1>${title}</h1>${R.perfect?'<div class="spark">★ ★ ★</div>':''}
+ <p>${R.hits} Treffer${R.best>=3?' · Beste Combo ×'+R.best:''}</p>
+ <h2>+${R.xp} XP　+${R.gems} 💎</h2><p class="small">${esc(R.bonus)}</p>
+ ${meter()}${switchDue()?btn('course','Weiter mit '+LANG[other()].name,other(),'primary wide'):btn('again',R.mode==='review'||R.mode==='fresh'&&!pool().some(freshWord)?'Normal weiterspielen':R.mode==='fresh'?'Weitere neue Wörter':R.mode==='gold'?'Noch ein Goldversuch':'Noch eine Runde','','primary wide')}
+ ${R.missed.size?btn('review','Knifflige Wörter üben · '+R.missed.size,'','wide'):''}
+ ${btn('arcade','🎮 Minispiele','','wide')}${btn('home','Zur Karte','','plain wide')}</section>`
+}
+function again(){
+ if(R.mode==='gold')goldRound(R.level)
+ else if(R.game)beginGame(R.mode)
+ else actions.more()
+}
+function buy(){
+ if(Q.jokers>=2)return
+ if(Q.gems<25){toast('Noch '+(25-Q.gems)+' 💎 bis zum Joker.');return}
+ Q.peak=permanent();Q.gems-=25;Q.jokers++;save();render();sound(true);toast('Joker bereit 🛡')
+}
+function bossPanel(){
+ const last=R.tasks.slice(R.initial-3,R.initial),stars=last.map(t=>t.result==='ok'?'★':'☆').join('')
+ return `<div class="boss"><svg viewBox="0 0 96 80" aria-hidden="true">
+ <g stroke="#473660" stroke-width="3" stroke-linejoin="round"><path fill="#7962ee" d="M22 44L3 22Q20 21 29 28L36 7L48 25L62 7L67 29Q76 22 93 23L76 45Z"/>
+ <path fill="#58d5b8" d="M18 45Q12 17 47 20Q85 17 78 46Q92 78 48 76Q3 78 18 45Z"/>
+ <path fill="#c0ffe3" d="M15 61Q15 42 48 49Q84 42 81 62Q78 77 48 76Q17 77 15 61Z"/>
+ <g fill="#282941"><ellipse cx="32" cy="38" rx="3" ry="5"/><ellipse cx="64" cy="38" rx="3" ry="5"/><path d="M30 56l3 2m33-2-3 2M42 65Q48 69 54 65" fill="none" stroke-linecap="round"/></g></g></svg>
+ <div>Gipfelduell · <em>${stars}</em><br><small>${R.i<R.initial-3?'Drei Schreibaufgaben im Finale':'Pro richtigem Wort ein Stern'}</small></div></div>`
+}
 function confetti(){for(let i=0;i<38;i++){const f=document.createElement('i');f.className='flake';f.style.cssText=`left:${Math.random()*96}%;background:${rnd(coats)};animation-delay:${Math.random()*.6}s`;document.body.append(f);setTimeout(()=>f.remove(),2700)}}
-function start(mode='',review=[]){
+function start(mode='',review=[],level=null){
  askPersist()
  const boss=!mode&&Q[L]%5===4
- const cards=shuffle(mode==='review'?review:pool().filter(c=>mode==='fresh'?freshWord(c):mode!=='forms'||c.f))
+ const cards=shuffle(['review','gold'].includes(mode)?review:pool().filter(c=>mode==='fresh'?freshWord(c):mode!=='forms'||c.f))
  if(!cards.length){
  openModal('<h2>Alle Wörter entdeckt!</h2><p>In deiner Auswahl gibt es keine neuen Wörter mehr. Du kannst eine andere Einheit wählen oder mit deinen bekannten Wörtern weiterspielen.</p>'+btn('units','Einheiten auswählen','','primary wide')+btn('mclose','Zurück','','wide'));return
  }
@@ -1182,7 +1591,7 @@ function start(mode='',review=[]){
  for(const c of pack){add('choose',c);tasks.at(-1).intro=true}
  if(pack.length>1){group.splice(pack.length);add('match',pack[0])}
  for(const c of shuffle(pack))add('write',c)
- }else if(mode==='review')cards.forEach(c=>add('write',c))
+ }else if(['review','gold'].includes(mode))cards.forEach(c=>add('write',c))
  else if(mode)cards.slice(0,6).forEach(c=>add(mode,c))
  else{
  const find=(fn,i)=>group.find(fn)||pick(group,i)
@@ -1192,16 +1601,21 @@ function start(mode='',review=[]){
  add('sentence',find(c=>c.exd&&c.ex.split(' ').length<=11,4))
  add('gap',find(c=>c.exd&&clozeOf(c),5))
  add('write',group[0])
- if(boss){add('write',pick(group,1));add('write',pick(group,3))}
+ if(boss){
+ const summit=shuffle([...new Set(Array.from({length:4},(_,j)=>Q.levels[L+(Q[L]-4+j)]||[]).flat())].map(id=>BYID[id]).filter(c=>cards.includes(c)))
+ const final=summit.length>=3?summit:group
+ for(let j=0;j<3;j++)add('write',pick(final,j))
+ }
  }
  resumeClock()
- R={tasks,count:Math.min(3,cards.length),missed:new Set(),best:0,initial:tasks.length,i:0,hits:0,run:0,mode,boss,started:Date.now()}
+ R={tasks,level,count:Math.min(3,cards.length),missed:new Set(),best:0,initial:tasks.length,i:0,hits:0,run:0,mode,boss,started:Date.now()}
  render();scrollTo(0,0)
 }
 const current=()=>R.tasks[R.i]
 const labels={choose:'Wähle die Übersetzung',match:'Verbinde die Wörter',sentence:'Baue den Satz',letters:'Sortiere die Buchstaben',gap:'Fülle die Lücke',write:'Schreibe auf ',forms:'Nenne die Formen'}
 function play(){
- if(R.over)return `<div class="card pop center"><div class="avatar">${avatar()}</div><h1>${R.boss?'Gipfel erreicht!':'Runde geschafft!'}</h1><p>${R.hits} Aufgaben direkt gelöst</p><h2>+${R.xp} XP　+${R.gems} 💎</h2><p>${R.bonus}</p><p>${R.best>=3?'Beste Combo ×'+R.best:''}</p>${meter()}${R.missed.size?btn('review','Knifflige Wörter üben · '+R.missed.size,'','wide'):''}${switchDue()?btn('course','Weiter mit '+LANG[other()].name,other(),'primary wide'):btn('more',R.mode==='review'||R.mode==='fresh'&&!pool().some(freshWord)?'Normal weiterspielen':R.mode==='fresh'?'Weitere neue Wörter':'Noch eine Runde','','primary wide')}${btn('home','Zur Karte','','wide')}</div>`
+ if(R.over)return resultView()
+ if(R.game)return gameView()
  const t=current(),k=t.kind
  if(t.intro)return intro(t)
  let body=''
@@ -1214,7 +1628,8 @@ function play(){
  const tile=i=>esc(t.tiles[i]===' '?'␣':t.tiles[i])
  body='<div class="tiles slot">'+t.used.map((i,j)=>btn('undo',tile(i),j)).join('')+'</div><p class="small center">Zum Zurücklegen antippen</p><div class="tiles">'+t.tiles.map((_,i)=>t.used.includes(i)?'':btn('tile',tile(i),i)).join('')+'</div>'
  }else body=`<input id="answer" aria-label="Antwort" placeholder="Deine Antwort" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="off" ${ownKbd()?'readonly':''}>${ownKbd()?kbdHtml(L):''}`
- return `<section class="play">${meter()}<div class="row">${btn('quit','✕','','plain')}<progress max="${R.tasks.length}" value="${R.i+(t.result?1:0)}"></progress><small>${R.i+1}/${R.tasks.length}</small></div>
+ return `<section class="play">${meter()}<div class="row">${btn('quit','✕','','plain')}<progress class="step ${R.run>=3?'lit':''}" max="${R.tasks.length}" value="${R.i+(t.result?1:0)}"></progress><small>${R.i+1}/${R.tasks.length}</small></div>
+ ${R.boss?bossPanel():R.mode==='gold'?'<div class="boss">👑 Legendär · 80 % beim ersten Versuch</div>':''}
  <div class="row"><div class="avatar" style="margin:0">${avatar()}</div><strong>${labels[k]+(k==='write'?LANG[L].name:'')}</strong></div>
  <div class="card"><h2>${esc(t.ask)}</h2>${t.help?'<p>'+esc(t.help)+'</p>':''}</div>
  <div>${body}</div><div class="bottom">${t.result?'':(!t.pairs&&!t.choices?btn('check','Prüfen','','primary wide'):'')+btn('skip','Lösung zeigen','','plain wide')}</div></section>`
@@ -1235,29 +1650,23 @@ function answer(r,msg){
  const t=current();if(t.result)return
  t.result=r;t.message=msg
  const ok=r==='ok',d=dayRec(today()),now=Date.now()
+ for(const c of t.pairs||[t.c])noteWord(c)
+ if(ok&&t.kind==='write')d.writes=(d.writes||0)+1
  if(t.pairs){for(let i=0;i<t.pairs.length;i++)grade(t.pairs[i],'match',t.matched.includes(i)?'ok':'mid')}
  else grade(t.c,t.kind,r)
  for(const a of [d,d[L]]){a.n++;if(ok)a.ok++}
- if(ok){R.hits++;Q.record=Math.max(Q.record,++R.run);R.best=Math.max(R.best,R.run);sound(R.run%3===0);if(R.run===3||R.run===6)confetti()}else{
+ if(ok){R.hits++;Q.record=Math.max(Q.record,++R.run);R.best=Math.max(R.best,R.run);sound();if(R.run===3||R.run===6){confetti();toast(R.run===3?'Drei am Stück! ✨':'Sechs Treffer! 🔥',1000)}}else{
+ sound('soft')
  if(t.pairs)t.pairs.forEach((c,i)=>{if(!t.matched.includes(i)||t.tricky?.has(i))R.missed.add(c)})
  else R.missed.add(t.c)
  R.run=0
- if(!t.retry&&!t.pairs&&R.tasks.length<R.initial+2)R.tasks.push({...t,retry:true,result:null,used:[]})
+ if(R.mode!=='gold'&&!t.retry&&!t.pairs&&R.tasks.length<R.initial+2)R.tasks.push({...t,retry:true,result:null,used:[]})
  }
  save();render();scrollTo(0,0)
 }
 function next(){
  if(!current()?.result)return
- if(++R.i===R.tasks.length){
- const {target,hits}=challenge(),earned=hits<target&&hits+R.hits>=target
- Q.daily={date:today(),hits:hits+R.hits}
- const d=today(),first=!S.days[d].rounds&&!Q.days[d],chest=!R.mode&&Q[L]%5===2,bonus=chest?rnd([5,10,15]):0
- S.days[d].rounds=(S.days[d].rounds||0)+1
- R.gems=5+(earned?5:0)+(first?5:0)+bonus;R.xp=15+R.hits*3+(R.boss?10:0)
- R.bonus=[earned?'Trefferbonus +5 💎':'',first?'Erste Runde +5 💎':'',chest?'Schatztruhe +'+bonus+' 💎':'',Math.floor((Q.xp+R.xp)/100)>Math.floor(Q.xp/100)?'Levelaufstieg!':''].filter(Boolean).join(' · ')
- Q.rounds++;if(!R.mode)Q[L]++;Q.gems+=R.gems;Q.xp+=R.xp
- R.over=true;save();flushIdb();sound(true);confetti()
- }
+ if(++R.i===R.tasks.length)return finishRound()
  R.started=Date.now();render();scrollTo(0,0)
 }
 function submit(){
@@ -1268,6 +1677,10 @@ function submit(){
 }
 function go(v){R=null;view=v;save();render();scrollTo(0,0)}
 Object.assign(actions,{
+ arcade,game:v=>beginGame(v),story:v=>beginGame('chat',+v),memory:v=>memoryTurn(+v),flash:flashTurn,
+ race:v=>racePick(+v),pickGame:v=>pickGame(+v),advance,again,buy,legends,gold:v=>goldRound(+v),
+ skin:v=>{if(+v===0||Q.loot[v]){Q.skin=+v;save();render();sound(true);toast('Look aktiviert ✓')}},
+ mix:()=>{closeModal();start()},
  go,home:()=>go('home'),lang:()=>openModal('<h2>Sprache wählen</h2>'+['en','fr'].map(l=>btn('language',LANG[l].flag+' '+LANG[l].name,l,'wide '+(l===L?'on':''))).join('')),
  language:v=>{L=S.set.lang=v;closeModal();go(view)},
  unit:v=>{S.set.units[L]=[v];go('book')},all:()=>{S.set.units[L]=UNITS.filter(u=>u.lang===L).map(u=>u.id);go('book')},
@@ -1275,16 +1688,18 @@ Object.assign(actions,{
  start:()=>start(),fresh:()=>start('fresh'),ready:()=>{current().intro=false;render();scrollTo(0,0)},
  units:()=>{closeModal();go('book')},review:()=>start('review',[...R.missed]),
  more:()=>start(R.mode==='review'||R.mode==='fresh'&&!pool().some(freshWord)?'':R.mode),write:()=>start('write'),forms:()=>start('forms'),
- node:v=>+v===Q[L]%5?start():toast(missions[v]+(+v<Q[L]%5?' · Geschafft!':' · Bald auf deiner Reise')),
+ node:v=>{const n=Q[L]%5;if(+v===n)return start()
+ if(+v<n)return openModal('<h2>👑 '+missions[v]+'</h2><p>Schreibe 80 % der Wörter direkt richtig für deine goldene Krone.</p>'+btn('gold','Legendär spielen',Q[L]-n+Number(v),'primary wide')+btn('mclose','Zurück','','wide'))
+ toast(missions[v]+' · Bald auf deiner Reise')},
  quit:()=>openModal('<h2>Pause machen?</h2><p>Deine Antworten sind gespeichert. Die Runde beginnt beim nächsten Mal von vorn.</p>'+btn('mclose','Weiterspielen','','primary wide')+btn('exit','Zur Karte','','wide')),
  exit:()=>{closeModal();go('home')},
  choose:v=>answer(current().choices[v]===current().sol?'ok':'bad'),
  pair:v=>{const t=current(),s=t.selected
  if(!s||s[0]===v[0])t.selected=s===v?null:v
- else{t.selected=null;if(s[1]===v[1]){t.matched.push(+v[1]);if(t.matched.length===t.pairs.length)return answer(t.missed?'mid':'ok',t.missed?'Alle Paare gefunden!':'');sound()}
- else{t.missed=true;t.tricky??=new Set();t.tricky.add(+v[1]);t.tricky.add(+s[1]);toast('Probier ein anderes Paar.',950)}}
+ else{t.selected=null;if(s[1]===v[1]){t.matched.push(+v[1]);if(t.matched.length===t.pairs.length)return answer(t.missed?'mid':'ok',t.missed?'Alle Paare gefunden!':'');sound('pair')}
+ else{sound('soft');t.missed=true;t.tricky??=new Set();t.tricky.add(+v[1]);t.tricky.add(+s[1]);toast('Probier ein anderes Paar.',950)}}
  render()},
- tile:v=>{current().used.push(+v);render()},undo:v=>{current().used.splice(+v,1);render()},
+ tile:v=>{sound('tap');current().used.push(+v);render()},undo:v=>{current().used.splice(+v,1);render()},
  acc:v=>{$('#answer').value+=v},bksp:()=>{$('#answer').value=$('#answer').value.slice(0,-1)},
  check:submit,skip:()=>answer('bad'),next,
  toggle:v=>{Q[v]=!Q[v];save();render();if(Q[v])sound()},
@@ -1292,7 +1707,7 @@ Object.assign(actions,{
  install:()=>installEvt?.prompt(),backup:openBackup,restore:openRestore,
  hero:v=>equip('hero',+v,30),hat:v=>equip('hat',+v,15)
 })
-function equip(k,i,price){if(i*price>Q.gems)return toast('Ab '+i*price+' Diamanten verfügbar');Q[k]=i;save();sound();render()}
+function equip(k,i,price){if(i*price>permanent())return toast('Ab '+i*price+' Diamanten verfügbar');Q[k]=i;save();sound();render()}
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(b&&!b.disabled)actions[b.dataset.act]?.(b.dataset.v)})
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='answer'){e.preventDefault();submit()}})
 $('#imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{showImport(await unpack(await f.text()),f.name)}catch{toast('Sicherung nicht lesbar.')}e.target.value=''}
