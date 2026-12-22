@@ -1,23 +1,35 @@
-/* Service Worker: macht den Vokabeltrainer installierbar und offline nutzbar.
-   Immer zuerst aus dem Internet laden (damit neue Versionen sofort ankommen),
-   nur ohne Verbindung die zuletzt gespeicherte Kopie benutzen. */
-const CACHE = 'vokabeltrainer-lingoquest-2';
-const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
-self.addEventListener('install', e => {
-  self.skipWaiting();
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)));
-});
-self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('vokabeltrainer-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
-});
-self.addEventListener('fetch', e => {
-  const req = e.request;
-  if (!FILES.some(f => new URL(f, self.registration.scope).pathname === new URL(req.url).pathname)) return;
-  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
-  e.respondWith(
-    fetch(req, { cache: 'no-store' }).then(res => {
-      if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
-      return res;
-    }).catch(() => caches.match(req, { ignoreSearch: true }).then(r => r || (req.mode === 'navigate' ? caches.match('./index.html') : undefined)))
-  );
-});
+/* App online aktualisieren. Unveränderliche Sprachpakete einmalig für beide Sprachen speichern. */
+const CACHE='vokabeltrainer-lingoquest-24'
+const app=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon-maskable-512.png','./apple-touch-icon.png']
+const voices=['./audio-en-v1.js','./audio-fr-v1.js']
+const paths=list=>new Set(list.map(f=>new URL(f,self.registration.scope).pathname))
+const appPaths=paths(app),audioPaths=paths(voices)
+self.addEventListener('install',event=>event.waitUntil((async()=>{
+ const store=await caches.open(CACHE)
+ await store.addAll([...app,...voices].map(f=>new Request(new URL(f,self.registration.scope),{cache:'reload'})))
+ await self.skipWaiting()
+})()))
+self.addEventListener('activate',event=>event.waitUntil((async()=>{
+ const old=(await caches.keys()).filter(k=>k!==CACHE&&k.startsWith('vokabeltrainer-'))
+ await Promise.all(old.map(k=>caches.delete(k)))
+ await self.clients.claim()
+})()))
+self.addEventListener('fetch',event=>{
+ const req=event.request,u=new URL(req.url)
+ if(req.method!=='GET'||u.origin!==location.origin||(!appPaths.has(u.pathname)&&!audioPaths.has(u.pathname)))return
+ event.respondWith((async()=>{
+  const store=await caches.open(CACHE)
+  const read=()=>store.match(req,{ignoreSearch:true})
+  if(audioPaths.has(u.pathname)){
+   const saved=await read()
+   if(saved)return saved
+  }
+  let response
+  try{response=await fetch(req,{cache:'no-store'})}catch{}
+  if(response?.ok){
+   try{await store.put(u.pathname,response.clone())}catch{}
+   return response
+  }
+  return (await read())||(req.mode==='navigate'&&await store.match('./index.html'))||response||Response.error()
+ })())
+})

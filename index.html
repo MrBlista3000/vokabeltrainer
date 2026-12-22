@@ -117,6 +117,23 @@ nav .arcade{color:#6847e7}nav .arcade svg{fill:#ece6ff}
 .boss em{font-size:20px;letter-spacing:5px;color:#996619;font-style:normal}
 .goldroute{background:linear-gradient(90deg,#ffdf78,#fff5c3);border:1px solid #ecbb3e;padding:10px;border-radius:16px;text-align:center}
 @media(max-height:740px){.play{gap:8px}.play .avatar{width:56px}.play .boss svg{width:44px}}
+.voiceRow{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;margin:12px auto 6px}
+.voice{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 13px;border:1px solid #d5ccff;background:#f1eeff;box-shadow:0 2px #cfc5ff;color:#5235bd;font-size:15px}
+.voice svg{width:21px;height:21px}
+.voice.slow{background:white;color:#435575;border-color:#dde5f1;box-shadow:0 2px #cfdaea}
+.voice.speaking{background:#6347dd;color:white;border-color:#5133c1;box-shadow:0 0 0 5px #8364ff2e}
+.voice.speaking svg{animation:hop .48s ease-in-out infinite}
+.speakList{display:grid;grid-template-columns:1fr auto;align-items:center;gap:7px;text-align:left;padding:9px 0;border-bottom:1px solid #dae7eb}
+.speakList .voiceRow{margin:0}.speakList .voice{padding:7px;min-height:40px;font-size:13px}
+@media(max-width:415px){.speakList{display:block}.speakList .voiceRow{margin-top:5px}}
+@media(max-height:740px){.voiceRow{margin:7px auto}.voice{min-height:41px;padding:6px 10px}}
+@media(prefers-reduced-motion:reduce){.voice.speaking svg{animation:none}}
+.wordVoice{position:relative;min-height:44px}
+.wordVoice summary{padding:10px 49px 10px 0}
+.wordVoice>.voice{position:absolute;top:0;right:0;width:42px;padding:4px;box-shadow:none;border:0}
+.wordVoice details .voice{margin:8px 0;min-height:40px}
+.wordVoice+hr{margin:8px 0}
+.voiceRow button{touch-action:manipulation}
 </style></head><body><main></main><input hidden type=file id=imp accept=".json,application/json">
 <script type="text/plain" id="vokabeln">
 # ---------------- FRANZÖSISCH ----------------
@@ -503,7 +520,7 @@ close-up|Nahaufnahme|Close-ups are good when you want to show a person's face an
 
 <script>
 'use strict';
-const APP_VERSION = 'LingoQuest-2.3';
+const APP_VERSION = 'LingoQuest-2.4';
 /* ---------- Hilfsfunktionen ---------- */
 const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -960,6 +977,7 @@ function toast(msg, ms = 2800) {
   document.body.appendChild(t); setTimeout(() => t.remove(), ms);
 }
 function openModal(html) {
+  stopVoice();
   closeModal();
   const ov = document.createElement('div'); ov.className = 'overlay'; ov.id = 'mdl';
   ov.innerHTML = `<div class="modal">${html}</div>`;
@@ -1074,7 +1092,7 @@ const done=(lang,d=today())=>learned(lang,d)>=goalMs
 const both=(d=today())=>done('en',d)&&done('fr',d)
 const other=()=>L==='en'?'fr':'en'
 const switchDue=()=>done(L)&&!done(other())
-let tickAt=performance.now(),inputAt=-Infinity,clockDate=''
+let tickAt=performance.now(),inputAt=-Infinity,clockDate=today()
 function caption(l){
  if(done(l))return '✓ 5:00'
  const s=Math.floor(learned(l)/1000)
@@ -1132,10 +1150,87 @@ window.addEventListener('blur',pauseClock)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseClock()})
 window.addEventListener('pagehide',pauseClock)
 setInterval(tick,200)
+// The MP3s are indexed by the exact spelling from the book, independently of learning history.
+window.lqRecordings={en:null,fr:null}
+const pendingPacks={}
+const voicePlayer=new Audio()
+let voiceRequest=0,activeVoice=null
+function voicePack(lang){
+ if(window.lqRecordings[lang])return Promise.resolve(window.lqRecordings[lang])
+ if(!pendingPacks[lang]){
+  const el=document.createElement('script')
+  el.src='./audio-'+lang+'-v1.js'
+  pendingPacks[lang]=new Promise((resolve,reject)=>{
+   el.onload=()=>window.lqRecordings[lang]?resolve(window.lqRecordings[lang]):reject(new Error('Audio'))
+   el.onerror=()=>reject(new Error('Audio'))
+   document.head.appendChild(el)
+  }).finally(()=>{el.remove();delete pendingPacks[lang]})
+ }
+ return pendingPacks[lang]
+}
+function warmAudio(){voicePack(L).catch(()=>{})}
+function stopVoice(){
+ voiceRequest++
+ voicePlayer.pause()
+ if(activeVoice){activeVoice.classList.remove('speaking');activeVoice.removeAttribute('aria-busy')}
+ activeVoice=null
+}
+function speakers(c,blind=false,part="both"){
+ const key=CARDS.indexOf(c)
+ const glyph='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M16 8q4 4 0 8M19 5q7 7 0 14"/></svg>'
+ const title=blind?'Vokabel':esc(c.q)
+ const normal=`<button class="voice" data-act="hear" data-v="${key}" aria-label="${title} anhören">${glyph}${part==='icon'?'':' Anhören'}</button>`
+ const slow=`<button class="voice slow" data-act="slow" data-v="${key}" aria-label="${title} langsam anhören">Langsam${part==='slow'?' anhören':''}</button>`
+ return part==='icon'?normal:part==='slow'?slow:'<div class="voiceRow">'+normal+slow+'</div>' 
+}
+async function sayWord(index,slow=false){
+ const c=CARDS[index]
+ if(!c||c.lang!==L)return
+ stopVoice()
+ const ticket=voiceRequest
+ const el=document.querySelector('[data-act="'+(slow?'slow':'hear')+'"][data-v="'+index+'"]')
+ if(!el)return
+ activeVoice=el;el.classList.add('speaking');el.setAttribute('aria-busy','true')
+ try{
+  const pack=window.lqRecordings[L]||await voicePack(L)
+  if(ticket!==voiceRequest||document.hidden)return
+  if(!pack[c.q])throw new Error('Missing recording')
+  voicePlayer.src=(pack[c.q].startsWith('UklG')?'data:audio/wav;base64,':'data:audio/mpeg;base64,')+pack[c.q]
+  voicePlayer.preservesPitch=true
+  voicePlayer.defaultPlaybackRate=voicePlayer.playbackRate=slow?.73:1
+  await voicePlayer.play()
+  if(ticket!==voiceRequest)return
+  if(R?.mode==='listen'&&!R.over&&current()?.c===c){
+   current().heard=true
+   document.querySelectorAll('[data-act="pickGame"]').forEach(b=>b.disabled=false)
+  }
+ }catch(err){
+  if(ticket!==voiceRequest)return
+  stopVoice()
+  toast(err.name==='NotAllowedError'?'Bitte noch einmal auf Anhören tippen.':'Aufnahme nicht verfügbar. Bitte einmal mit Internet neu öffnen.',3600)
+ }
+}
+voicePlayer.addEventListener('ended',()=>{if(voicePlayer.ended)stopVoice()})
+window.addEventListener('pagehide',stopVoice)
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopVoice()})
+function listeningDeck(list){
+ return list.slice(0,5).map(c=>{
+  const meanings=c.a.split(';').map(x=>baseNorm(x))
+  const others=shuffle(list.filter(x=>x!==c&&!x.a.split(';').some(a=>meanings.includes(baseNorm(a)))))
+  return {c,sol:c.a,choices:shuffle([c.a,...others.slice(0,2).map(x=>x.a)])}
+ }).filter(t=>t.choices.length>1)
+}
+function listeningView(t){
+ return `<div class="card center"><div class="avatar">${avatar()}</div>
+ <h2>${t.checked?esc(t.c.q):'Was hörst du?'}</h2>${speakers(t.c,!t.checked)}</div>`+
+ (t.checked?`<div class="card pop ${t.ok?'good':'hint'}" role="status"><h2>${t.ok?'Genau richtig!':'So heißt es auf Deutsch'}</h2><p>${esc(t.sol)}</p></div>`+btn('advance','Weiter','','primary wide'):
+ t.choices.map((x,i)=>`<button data-act="pickGame" class="wide" data-v="${i}" ${t.heard?'':'disabled'}>${esc(x)}</button>`).join(''))
+}
+
 function intro(t){
  const c=t.c
  return `<section class="play">${meter()}<div class="row">${btn('quit','✕','','plain')}<strong>Neues Wort · ${R.i+1} von ${R.count}</strong></div>
- <div class="card pop"><div class="avatar">${avatar()}</div><small>${LANG[L].name}</small><h1>${esc(c.q)}</h1><h2>${esc(c.a)}</h2>
+ <div class="card pop"><div class="avatar">${avatar()}</div><small>${LANG[L].name}</small><h1>${esc(c.q)}</h1>${speakers(c)}<h2>${esc(c.a)}</h2>
  ${c.ex?'<p>'+esc(c.ex)+'<br><small>'+esc(c.exd)+'</small></p>':''}<p>${esc(c.f)}</p><small>${esc(c.n)}</small></div>
  ${btn('ready','Jetzt ausprobieren','','primary wide')}</section>`
 }
@@ -1154,6 +1249,7 @@ function home(){
  <button class="daily hub row" data-act="go" data-v="club"><b>⚡</b><span>Tagesmissionen<small>${Q.boost?'⚡ Doppelte XP bereit':challenge().hits>=challenge().target?'✓ Trefferbonus gesammelt':challenge().target+' Treffer für 5 💎 · '+challenge().hits+' geschafft'}</small></span><b>›</b></button>`
 }
 function render(){
+ stopVoice();warmAudio()
  const nav=['home','book','arcade','club','settings']
  $('main').innerHTML=(!storageOK?'<p>Browserspeicher eingeschränkt. Bitte den Lernstand sichern.</p>':'')+(R?play():`
  <header><b>Lingo<i>Quest</i></b>${btn('lang',LANG[L].flag+' '+L.toUpperCase()+' ▾')} ${btn('go','🔥 '+streak()+'　💎 '+Q.gems,'club','plain')}</header>
@@ -1167,7 +1263,7 @@ function book(){
  ${UNITS.filter(u=>u.lang===L).map(u=>btn('unit',esc(u.title)+' · '+u.cards.length,u.id,'wide '+(S.set.units[L].includes(u.id)?'on':''))).join('')}
  <small>Tippe eine Einheit an, um nur diese für deine Reise zu wählen.</small>
  ${btn('start','Runde starten','','primary wide')}${btn('write','Schreibtraining','','wide')}${pool().some(c=>c.f)?btn('forms','Formen üben','','wide'):''}</div>
- <h2>Wortschatz · ${pool().length}</h2><div class="card">${pool().map(c=>`<details><summary>${prog(c.id).box>=4?'⭐ ':''}${esc(c.q)} · ${esc(c.a)}</summary><p>${esc(c.ex)}<br>${esc(c.exd)}</p><small>${esc(c.f)} ${esc(c.n)} · ${prog(c.id).ok}× richtig</small></details>`).join('<hr style="border:1px solid #eef2fa">')}</div>`
+ <h2>Wortschatz · ${pool().length}</h2><div class="card">${pool().map(c=>`<div class="wordVoice"><details><summary>${prog(c.id).box>=4?'⭐ ':''}${esc(c.q)} · ${esc(c.a)}</summary>${speakers(c,false,'slow')}<p>${esc(c.ex)}<br>${esc(c.exd)}</p><small>${esc(c.f)} ${esc(c.n)} · ${prog(c.id).ok}× richtig</small></details>${speakers(c,false,'icon')}</div>`).join('<hr style="border:1px solid #eef2fa">')}</div>`
 }
 function club(){
  return `<h1>Deine Erfolge</h1><div class="card center"><div class="avatar">${avatar()}</div><h2>${team[Q.hero]} · Level ${1+Math.floor(Q.xp/100)}</h2><progress max="100" value="${Q.xp%100}"></progress><p>${Q.xp} XP · 💎 ${Q.gems} · 🔥 ${streak()} Tage</p><small>Rekord: ${Q.record} Treffer am Stück</small></div>
@@ -1309,8 +1405,8 @@ function flyingGems(){
  document.body.append(g);setTimeout(()=>g.remove(),1650)
  }
 }
-const games={flash:'⚡ Blitz-Matching',race:'⏱ Zeitrennen',memory:'🃏 Wort-Memory',detect:'🔍 Fehlerdetektiv',chat:'💬 Chatgeschichten'}
-const descriptions={flash:'Verbinde die Paare. Neue Wörter rücken nach.',race:'30 Sekunden mit bekannten Wörtern',memory:'Finde die verdeckten Wortpaare.',detect:'Entdecke den Schreibfehler.',chat:'Antworte in einem kurzen Gespräch.'}
+const games={listen:'🎧 Hörverständnis',flash:'⚡ Blitz-Matching',race:'⏱ Zeitrennen',memory:'🃏 Wort-Memory',detect:'🔍 Fehlerdetektiv',chat:'💬 Chatgeschichten'}
+const descriptions={listen:'Hör zu und wähle die deutsche Bedeutung.',flash:'Verbinde die Paare. Neue Wörter rücken nach.',race:'30 Sekunden mit bekannten Wörtern',memory:'Finde die verdeckten Wortpaare.',detect:'Entdecke den Schreibfehler.',chat:'Antworte in einem kurzen Gespräch.'}
 const stories={
  en:[
  ['Kinoabend',['Are you free on Friday?','Yes, after school!','It’s in my bag.','I’m twelve.'],['Great! What film do you want to see?','How about a comedy?','It’s my bike.','At five o’clock.'],['Where shall we meet?','Outside the cinema.','I like music.','On Saturday.']],
@@ -1354,6 +1450,10 @@ function beginGame(mode,storyIndex){
  const [title,...lines]=stories[L][storyIndex];g.title=title
  g.tasks=lines.map(([ask,sol,...rest])=>({ask,sol,choices:shuffle([sol,...rest])}))
  }
+ if(mode==='listen'){
+ g.tasks=listeningDeck(list)
+ if(!g.tasks.length){toast('Bitte unter Wörter eine größere Einheit wählen.');return}
+ }
  if(mode==='detect')g.tasks=deck.map(c=>{
  const wrong=typo(c)
  return {c,ask:'Welche Schreibweise ist falsch?',sol:wrong,choices:shuffle([wrong,...list.filter(x=>x!==c).slice(0,2).map(x=>x.q)])}
@@ -1373,7 +1473,7 @@ function scoreGame(ok,c){
  for(const a of [d,d[L]]){a.n++;if(ok)a.ok++}
  if(c){
  noteWord(c)
- if(R.mode==='race'||ok)grade(c,'choose',ok?'ok':'bad')
+ if(R.mode==='race'||R.mode==='listen'||ok)grade(c,'choose',ok?'ok':'bad')
  if(!ok)R.missed.add(c)
  }
  if(ok){R.hits++;R.run++;R.best=Math.max(R.best,R.run);Q.record=Math.max(Q.record,R.run);sound();if(R.run===3||R.run===6)toast('✨ Combo ×'+R.run,750)}
@@ -1382,6 +1482,7 @@ function scoreGame(ok,c){
 }
 function gameBody(){
  const g=R,k=g.mode,t=g.tasks[g.i]
+ if(k==='listen')return listeningView(t)
  if(k==='memory'){
  return '<p class="center">Finde Wort und Übersetzung.</p><div class="grid">'+g.tiles.map(({c,side},i)=>g.hidden.includes(i)?'<button disabled class="good tile">✓</button>':btn('memory',g.face?.includes(i)?esc(c[side]):'✦',i,'tile '+(g.face?.includes(i)?'on':'back'))).join('')+'</div>'
  }
@@ -1394,7 +1495,7 @@ function gameBody(){
  return `<div class="row"><strong data-race>${Math.ceil(g.remaining/1000)} s</strong><small>Rekord · ${Q.races[L]||0}</small></div><div class="card"><h2>${esc(x.ask)}</h2></div>${x.choices.map((v,i)=>btn('race',esc(v),i,'wide')).join('')}<p class="center" role="status">${esc(g.last||'Tippe die Übersetzung an.')}</p>`
  }
  const prompt=k==='chat'?`<div class="chat"><b>${esc(g.title)}</b>${g.history.map(x=>'<p>'+esc(x.ask)+'</p><p class="mine">'+esc(x.sol)+'</p>').join('')}<p>${esc(t.ask)}</p></div>`:'<div class="card"><h2>'+esc(t.ask)+'</h2></div>'
- if(t.checked)return prompt+`<div class="card pop ${t.ok?'good':'hint'}"><b>${t.ok?'Genau!':'So passt es'}</b><p>${k==='chat'?esc(t.sol):esc(t.c.q)+' · '+esc(t.c.a)}</p></div>`+btn('advance','Weiter','','primary wide')
+ if(t.checked)return prompt+`<div class="card pop ${t.ok?'good':'hint'}"><b>${t.ok?'Genau!':'So passt es'}</b><p>${k==='chat'?esc(t.sol):esc(t.c.q)+' · '+esc(t.c.a)}</p>${k==='detect'?speakers(t.c):''}</div>`+btn('advance','Weiter','','primary wide')
  return prompt+t.choices.map((v,i)=>btn('pickGame',esc(v),i,'wide')).join('')
 }
 function gameView(){
@@ -1428,7 +1529,7 @@ function flashTurn(v){
  if(g.hits===g.deck.length)finishRound();else render()
 }
 function pickGame(i){
- const t=R.tasks[R.i];if(t.checked)return
+ const t=R.tasks[R.i];if(t.checked||R.mode==='listen'&&!t.heard)return
  t.checked=true;t.ok=t.choices[i]===t.sol;scoreGame(t.ok,t.c);render()
 }
 function advance(){
@@ -1619,7 +1720,7 @@ function play(){
  const t=current(),k=t.kind
  if(t.intro)return intro(t)
  let body=''
- if(t.result)body=`<div class="card pop ${t.result==='ok'?'good':'hint'}" role="status"><h2>${t.result==='ok'?R.run>=3?'Combo ×'+R.run+' ✨':rnd(['Volltreffer!','Stark!','Genau richtig!']):esc(t.message||'So geht’s!')}</h2><p>${esc(t.sol)}</p>${k==='match'?'':'<p>'+esc(t.c.q)+' · '+esc(t.c.a)+'</p><small>'+esc(t.c.ex)+'<br>'+esc(t.c.exd)+'<br>'+esc(t.c.n)+'</small>'}</div>${btn('next',R.i===R.tasks.length-1?'Ziel erreichen':'Weiter','','primary wide')}`
+ if(t.result)body=`<div class="card pop ${t.result==='ok'?'good':'hint'}" role="status"><h2>${t.result==='ok'?R.run>=3?'Combo ×'+R.run+' ✨':rnd(['Volltreffer!','Stark!','Genau richtig!']):esc(t.message||'So geht’s!')}</h2>${k==='match'?t.pairs.map(c=>'<div class="speakList"><span>'+esc(c.q)+' · '+esc(c.a)+'</span>'+speakers(c)+'</div>').join(''):'<p>'+esc(t.sol)+'</p>'}${k==='match'?'':(k==='choose'?'':speakers(t.c))+'<p>'+esc(t.c.q)+' · '+esc(t.c.a)+'</p><small>'+esc(t.c.ex)+'<br>'+esc(t.c.exd)+'<br>'+esc(t.c.n)+'</small>'}</div>${btn('next',R.i===R.tasks.length-1?'Ziel erreichen':'Weiter','','primary wide')}`
  else if(t.choices)body=t.choices.map((x,i)=>btn('choose',esc(x),i,'wide')).join('')
  else if(t.pairs){
  const col=(arr,side)=>'<div>'+arr.map(c=>{const j=t.pairs.indexOf(c);return t.matched.includes(j)?'<button disabled class="good wide">✓</button>':btn('pair',esc(c[side]),side+j,'wide '+(t.selected===side+j?'on':''))}).join('')+'</div>'
@@ -1631,7 +1732,7 @@ function play(){
  return `<section class="play">${meter()}<div class="row">${btn('quit','✕','','plain')}<progress class="step ${R.run>=3?'lit':''}" max="${R.tasks.length}" value="${R.i+(t.result?1:0)}"></progress><small>${R.i+1}/${R.tasks.length}</small></div>
  ${R.boss?bossPanel():R.mode==='gold'?'<div class="boss">👑 Legendär · 80 % beim ersten Versuch</div>':''}
  <div class="row"><div class="avatar" style="margin:0">${avatar()}</div><strong>${labels[k]+(k==='write'?LANG[L].name:'')}</strong></div>
- <div class="card"><h2>${esc(t.ask)}</h2>${t.help?'<p>'+esc(t.help)+'</p>':''}</div>
+ <div class="card"><h2>${esc(t.ask)}</h2>${k==='choose'?speakers(t.c):''}${t.help?'<p>'+esc(t.help)+'</p>':''}</div>
  <div>${body}</div><div class="bottom">${t.result?'':(!t.pairs&&!t.choices?btn('check','Prüfen','','primary wide'):'')+btn('skip','Lösung zeigen','','plain wide')}</div></section>`
 }
 function grade(c,k,r){
@@ -1677,6 +1778,7 @@ function submit(){
 }
 function go(v){R=null;view=v;save();render();scrollTo(0,0)}
 Object.assign(actions,{
+ hear:v=>sayWord(+v),slow:v=>sayWord(+v,true),
  arcade,game:v=>beginGame(v),story:v=>beginGame('chat',+v),memory:v=>memoryTurn(+v),flash:flashTurn,
  race:v=>racePick(+v),pickGame:v=>pickGame(+v),advance,again,buy,legends,gold:v=>goldRound(+v),
  skin:v=>{if(+v===0||Q.loot[v]){Q.skin=+v;save();render();sound(true);toast('Look aktiviert ✓')}},
