@@ -134,7 +134,43 @@ nav .arcade{color:#6847e7}nav .arcade svg{fill:#ece6ff}
 .wordVoice details .voice{margin:8px 0;min-height:40px}
 .wordVoice+hr{margin:8px 0}
 .voiceRow button{touch-action:manipulation}
-.abbrHint{display:block;color:#546782;font:500 12px/1.4 system-ui;margin:3px 0 7px;letter-spacing:normal}</style></head><body><main></main><input hidden type=file id=imp accept=".json,application/json">
+.abbrHint{display:block;color:#546782;font:500 12px/1.4 system-ui;margin:3px 0 7px;letter-spacing:normal}.friend{background:none;border:0;padding:0;box-shadow:none;width:26%;left:5%;bottom:6%}
+.friend>span{display:block;width:max-content;max-width:100%;margin:-2px auto 0;background:#fffffff5;color:#5034a6;padding:2px 9px;border-radius:20px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trailGift{display:flex;align-items:center;text-align:left;width:100%;background:#f1edff;color:#5336a8;border:0;box-shadow:none;border-radius:14px;padding:8px 11px;margin:10px 0 0;gap:8px;font-size:13px}
+.trailGift span{flex:1}.trailGift small,.closet small{display:block;font-size:12px;line-height:1.35;color:#53617c}
+.closet{text-align:center}.closet h2{margin:0;font-size:19px}
+.studio{background:radial-gradient(ellipse at 50% 57%,#fffff8 0%,#fff7e477 34%,transparent 62%),linear-gradient(145deg,#d9d3ff,#ffebfa 64%,#ffe4cd);border-radius:26px;padding:10px 14px;box-shadow:0 4px #d9d3ed}
+.studio .row button{background:#ffffffc9;font-size:13px;padding:7px 11px;border-radius:16px}
+.studio svg{display:block;height:clamp(128px,23svh,222px);margin:0 auto}
+.studio .nameBtn{font-size:17px;color:#51389f}
+.studio .nameBtn span{font-size:13px}
+.dressTabs{display:flex;gap:4px;padding:5px;border-radius:17px;background:white;margin:14px 0 10px}
+.dressTabs button{flex:1;min-width:0;font-size:12px;padding:8px 0;border-radius:12px;border:0;box-shadow:none}
+.dressTabs .on{background:#674ae0;color:white}
+.dressInfo{background:white;border-radius:18px;padding:10px 12px;text-align:left}
+.dressInfo .primary{font-size:14px;flex-shrink:0;max-width:50%;padding:10px}
+.dressInfo p{margin:0}.dressInfo small{margin-top:3px}
+.rack{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:12px 0}
+.rack button{font-size:12px;padding:6px 2px 8px;line-height:1.2;border-radius:17px}
+.rack svg{display:block;margin:auto;height:clamp(60px,10svh,94px);max-width:100%}
+.rack small{font-size:11px;margin-top:3px}
+.rack .on{border-color:#7653ea;box-shadow:0 3px #7653ea}
+.rack .owned{color:#08745a}
+.closet .tip{margin:16px 5px}
+@media(max-width:360px){.dressTabs button{font-size:11px}.studio .row button{padding:5px 7px}.dressInfo{font-size:14px}}
+.friend{animation:none}.friend svg{animation:hop 3s ease-in-out infinite;transform-origin:bottom}
+@media(min-height:760px) and (max-width:510px){.map>svg{height:min(100vw,41svh)}.panel{padding:12px 16px 16px}.panel .wide{margin-top:9px}}
+.trailGift svg{height:39px;width:35px;flex-shrink:0}.trailGift{padding:5px 10px}
+@media(max-width:510px) and (orientation:portrait){main:has(.map) .map>svg{height:clamp(275px,calc(100svh - 492px),min(106vw,420px))}.friend{width:min(26%,11.2svh)}}
+.dressTabs{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
+.dressTabs button{padding:7px 0}
+.studio svg{height:clamp(125px,21svh,204px)}
+.twinkle{transform-origin:0 0;opacity:.85}
+@media(prefers-reduced-motion:no-preference){
+.studio .twinkle,.friend .twinkle,.avatar .twinkle{animation:glint 3.8s ease-in-out infinite}
+@keyframes glint{0%,62%,92%,100%{opacity:.15;transform:scale(.42)}78%{opacity:1;transform:scale(1.18) rotate(90deg)}}
+}
+</style></head><body><main></main><input hidden type=file id=imp accept=".json,application/json">
 <script type="text/plain" id="vokabeln">
 # ---------------- FRANZÖSISCH ----------------
 @fr|fr-ad|Au début (S. 158)
@@ -520,7 +556,7 @@ close-up|Nahaufnahme|Close-ups are good when you want to show a person's face an
 
 <script>
 'use strict';
-const APP_VERSION = 'LingoQuest-2.4.2';
+const APP_VERSION = 'LingoQuest-2.5';
 /* ---------- Hilfsfunktionen ---------- */
 const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -667,7 +703,7 @@ function mergeStates(a, b) {
       const preferB=(qb.rounds||0)>(qa.rounds||0)||((qb.rounds||0)===(qa.rounds||0)&&(b.savedAt||0)>(a.savedAt||0))
       const [old,latest]=preferB?[qa,qb]:[qb,qa]
       const q=out.quest={...latest}
-      for(const field of ['days','levels','gold','badges','milestones','loot','ice'])q[field]={...old[field],...latest[field]}
+      for(const field of ['days','levels','gold','badges','milestones','loot','ice','friends','closet','petNames'])q[field]={...old[field],...latest[field]}
       for(const field of ['record','fire','peak','xp','en','fr'])q[field]=Math.max(old[field]||0,latest[field]||0)
       q.races={en:Math.max(old.races?.en||0,latest.races?.en||0),fr:Math.max(old.races?.fr||0,latest.races?.fr||0)}
     }
@@ -1028,33 +1064,157 @@ const actions={
 };
 let view='home',Q,L,R,ac
 const worlds=[['Wolkenwald','#8edeff','#8be29a','#249e81'],['Korallenbucht','#ffcca7','#ffd989','#ec8269'],['Fliedertal','#d8bcff','#e4acff','#9661d7'],['Polarlicht','#82d6ef','#edffff','#65b2d8'],['Goldhain','#ffe395','#ffc56b','#d57745']]
-const team=['Fino','Lumi','Pip','Mochi'],coats=['#ff8434','#9971ff','#20baa6','#f078a1'],gear=['Halstuch','Goldkrone','Sternbrille','Zauberhut']
+const team=['Fino','Lumi','Pip','Mochi','Yuki','Nala'],coats=['#ff8434','#9971ff','#20baa6','#f078a1','#fffdf6','#c68257'],gear=['Halstuch','Goldkrone','Sternbrille','Zauberhut']
 const missions=['Spurensuche','Wortzauber','Schatzjagd','Höhenflug','Gipfelduell']
 const icons=['M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z M9 3v15M15 6v15','M4 4h5q3 0 3 3 0-3 3-3h5v15h-5q-3 0-3 2-1-2-3-2H4z M12 7v14','M7 3h10v6q0 6-5 6T7 9z M7 5H3q0 7 5 7m9-7h4q0 7-5 7m-4 3v5m-4 1h8','M4 7h6m4 0h6M4 17h9m4 0h3 M14 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M17 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0']
 function setup(){
  Q=S.quest=Object.assign({rounds:0,en:0,fr:0,xp:0,gems:0,days:{},hero:0,hat:0,record:0,sound:true,buzz:true},S.quest)
  if(!Number.isInteger(Q.hero)||!team[Q.hero])Q.hero=0
- if(!Number.isInteger(Q.hat)||!gear[Q.hat])Q.hat=0
+ if(!Number.isInteger(Q.hat)||!styles[1][Q.hat])Q.hat=0
  for(const k of ['en','fr','xp','gems','record','rounds'])if(!Number.isSafeInteger(Q[k])||Q[k]<0)Q[k]=0
  if(!Q.days||typeof Q.days!=='object')Q.days={}
  if(!Q.dualSince)Q.dualSince=today()
- initExtras();save()
+ initExtras();initPets();save()
  L=S.set.lang==='fr'?'fr':'en'
  for(const l of ['en','fr'])if(!S.set.units[l].length)S.set.units[l]=UNITS.filter(u=>u.lang===l).map(u=>u.id)
 }
-function avatar(i=Q.hero,h=Q.hat){
+const species=['Fuchs','Hase','Bär','Katze','Panda','Reh']
+const slots=['Tier','Kopf','Shirts','Hosen','Schmuck','Ohren','Schuhe','Grinsen']
+// Name, world (zero-based), price. Existing headwear stays free once unlocked.
+const styles=[
+ species.map((s,i)=>[s,Math.max(0,i-1),0]),
+ [['Ohne',0,0],['Goldkrone',1,20],['Sternbrille',1,15],['Zauberhut',2,30],['Satinband',0,8],['Baskenmütze',2,24],['Blütenkranz',3,35],['Mondkrone',4,50],['Cap · Berry',0,12],['Cap · Midnight',1,20]],
+ [['Ohne',0,0],['Herzshirt',0,12],['Maritim',1,18],['Fliederpulli',2,26],['Polarstern',3,35],['Sonnenclub',4,40]],
+ [['Ohne',0,0],['Jeans',0,15],['Sommerhose',1,18],['Lavendel',2,22],['Eisblau',3,32],['Goldsaum',4,42]],
+ [['Ohne',0,0],['Herzring',0,10],['Perlen',1,18],['Amethyst',2,23],['Silbermond',3,30],['Diamantring',4,45],['Goldkette',2,27],['Nietenband',1,16]],
+ [['Ohne',0,0],['Creolen',0,10],['Blitze',1,15],['Discoherzen',2,25]],
+ [['Ohne',0,0],['High-Tops',0,14],['Glitzersneaker',1,22],['Eisfunkeln',3,35]],
+ [['Ohne',0,0],['Goldzahn',1,18],['Diamantzahn',2,30]]
+]
+const reached=()=>Math.min(4,Math.floor(Math.max(Q.en,Q.fr)/5))
+const petName=(i=Q.hero)=>Q.petNames[i]||team[i]
+const worn=()=>[Q.hero,Q.hat,Q.shirt,Q.pants,Q.jewel,Q.earrings,Q.shoes,Q.grin]
+const owned=(s,i)=>s===0?styles[0][i][1]<=reached()||!!Q.friends[i]:!i||!!Q.closet[s+'-'+i]
+function initPets(){
+ for(const key of ['closet','friends','petNames'])Q[key]=Object.assign({},Q[key]||{})
+ if(!Q.petVersion){
+ for(let i=0;i<4;i++){
+  if(permanent()>=30*i||Q.hero===i)Q.friends[i]=true
+  if(permanent()>=15*i||Q.hat===i)Q.closet['1-'+i]=true
+ }
+ Q.petVersion=1
+ }
+ for(const i of [4,5])if(Q.hero===i)Q.friends[i]=true
+ for(let i=0;i<team.length;i++)if(typeof Q.petNames[i]!=='string')delete Q.petNames[i]
+ for(const [s,key] of ['hero','hat','shirt','pants','jewel','earrings','shoes','grin'].entries()){
+  if(!Number.isInteger(Q[key])||!styles[s][Q[key]]||!owned(s,Q[key]))Q[key]=0
+ }
+}
+function avatar(i=Q.hero,h=Q.hat,look=worn()){
  const color=coats[i],scarf=['#7455fc','#69bcec','#ff587c','#11af91'][Q.skin]||'#7455fc'
- return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 155"><ellipse cx="76" cy="144" rx="55" ry="8" fill="#163456" opacity=".16"/>
- <g fill="${color}" stroke="#342e50" stroke-width="4" stroke-linejoin="round">
- <path d="M92 135Q149 147 142 86Q134 101 114 99Q90 98 92 135"/><path fill="#fff5df" d="M141 88Q137 99 118 100L129 108L123 113L137 116Q145 103 141 88"/>
- <path d="M51 89Q18 153 65 143L72 136Q83 151 105 141Q116 135 94 91"/><ellipse cx="72" cy="119" rx="17" ry="18" fill="#fff6de" stroke="none"/>
- <path fill="#5349be" d="M43 91L12 105L25 110L20 125L65 100"/><path fill="${scarf}" d="M43 90Q70 97 103 90L102 104Q76 119 43 103Z"/>
- ${[0,1].map(j=>`<g transform="${j?'translate(146) scale(-1 1)':''}"><path d="${['M23 70Q9 35 15 16Q37 18 58 47','M30 66Q4 -6 33 4Q51 9 49 59','M17 58Q-2 17 34 25Q54 28 55 56','M27 67Q-6 34 21 29Q52 21 54 52'][i]}"/><path d="M26 53L24 31L44 46" fill="#ffb5a0" stroke="none"/></g>`).join('')}
+ const [,,shirt,pants,jewel,earrings,shoes,grin]=look
+ const top=['', '#fe7294','#52a7ea','#af8cff','#307d92','#ffad35'][shirt]
+ const denim=['','#4a75b5','#41bbb3','#8055ab','#96dafa','#514169'][pants]
+ const ear=[
+ 'M21 71Q9 35 15 16Q37 18 58 47','M30 66Q4 -6 33 4Q51 9 49 59',
+ 'M19 62C-15 12 54 9 54 51','M15 68L11 12Q12 7 58 40',
+ 'M19 62C-17 10 54 6 54 51','M40 62Q3 64 5 26Q36 24 48 52'
+ ][i]
+ const mirror=fn=>[0,1].map(j=>'<g transform="'+(j?'translate(146) scale(-1 1)':'')+'">'+fn(j)+'</g>').join('')
+ const star=(x,y,r,fill)=>'<path transform="translate('+x+' '+y+') scale('+r/10+')" fill="'+fill+'" stroke="none" d="M0-10L3-3L10-2L5 3L6 10L0 6L-6 10L-5 3L-10-2L-3-3Z"/>'
+ const heart='<path fill="#fff" stroke="none" d="M73 135L63 126C57 118 68 114 73 121C78 114 89 118 83 126Z"/>'
+ const shine=(x,y,r)=>'<g transform="translate('+x+' '+y+') scale('+r/10+')"><path class="twinkle" fill="white" stroke="#68dfff" stroke-width="1" d="M0-12L2-2L11 0L2 2L0 12L-2 2L-11 0L-2-2Z"/></g>'
+ const cap=(base,accent,angle)=>`<g transform="rotate(${angle} 73 35)"><path fill="${base}" d="M32 40Q35 4 73 4T114 40Z"/><path d="M73 5Q52 10 54 37M73 5Q92 10 92 37" fill="none" stroke="#ffffff55" stroke-width="2"/><path fill="${accent}" d="M32 39Q68 30 114 38Q148 40 136 47Q102 51 77 43Q56 38 32 44Z"/><path d="M68 4H78"/>${star(74,21,11,accent)}</g>`
+ const headgear=[
+ '',
+ '<path fill="#ffdc40" d="M49 32L41 6L62 17L73 2L83 17L105 6L97 33Z"/>'+star(73,21,8,'#fff'),
+ '<path d="M22 51H121L113 72H86L73 58L60 72H32Z" fill="#3e3779"/><path d="M38 66L48 56M90 66L100 56" stroke="white"/>',
+ '<path fill="#634be0" d="M27 38L43 27L57 3L92 7L76 13L99 29L113 39Z"/>'+star(64,21,9,'#ffe150'),
+ '<g transform="translate(104 33) rotate(23)"><path fill="#fa639b" d="M0 0Q-30-29-24 0Q-29 24 0 6Q30 24 24 0Q28-26 0 0Z"/><circle cy="2" r="7" fill="#ffbdd8"/></g>',
+ '<g transform="rotate(-12 70 30)"><path fill="#bd3364" d="M35 41C-5 20 52 3 75 10L80 2L88 6L84 12Q136 20 106 40Z"/><path d="M34 38Q75 29 106 38" fill="none"/></g>',
+ [23,47,73,99,123].map((x,j)=>'<g transform="translate('+x+' '+(28+Math.abs(2-j)*6)+')" stroke-width="1.6">'+[0,72,144,216,288].map(a=>'<circle transform="rotate('+a+')" cy="-8" r="6" fill="'+(j%2?'#ff9bb6':'#fff')+'"/>').join('')+'<circle r="5" fill="#ffca48"/></g>').join(''),
+ '<path d="M27 43Q71 18 117 43L97 17L89 30L72 4L55 30L47 17Z" fill="#ffd46a"/><path d="M73 14L82 26L73 37L64 26Z" fill="#a49cff"/>',
+ cap('#e24488','#ffd3e8',8),cap('#322b57','#81fbd9',-10)
+ ][h]
+ return `<svg aria-hidden="true" viewBox="-4 -3 158 182" xmlns="http://www.w3.org/2000/svg"><ellipse cx="74" cy="168" rx="57" ry="8" fill="#213455" opacity=".16"/>
+ <g fill="${color}" stroke="#342e50" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
+ ${i===0?'<path d="M94 150Q151 164 146 99Q137 111 117 112Q92 112 94 150"/><path fill="#fff6df" d="M145 101Q136 111 119 113L130 122L126 127L141 130Q147 118 145 101"/>':i===3?'<path d="M94 147Q136 156 131 116Q136 94 146 112Q155 166 94 161Z"/>':'<circle cx="105" cy="144" r="16" fill="#fff5df"/>'}
+ ${mirror(()=>'<ellipse cx="54" cy="158" rx="17" ry="11" fill="'+(i===4?'#393750':color)+'"/>')}
+ <path fill="${denim||color}" d="M43 125H103L107 156Q91 162 76 157L73 148L70 157Q51 162 39 156Z"/>
+ ${pants?'<path d="M42 151L69 152M77 152L104 151" stroke="'+(pants===5?'#ffda56':'#ffffffae')+'"/><path d="M44 136L54 141M102 136L92 141" stroke-width="2"/>':''}
+ ${shoes?mirror(j=>`<path fill="${['','#f65c67','#c875fc','#64cdea'][shoes]}" d="M40 150H69L71 168H26Q22 157 39 156Z"/><path d="M26 166H71V171H26Z" fill="#fff" stroke-width="2"/><path d="M43 155L49 158M49 154L55 157" stroke="white" stroke-width="2"/>${star(61,160,5,'#fff291')}${shoes>1?shine(34,159,9)+shine(65,153,6):''}`):''}
+ <path d="M48 94H98L111 137Q73 144 35 137Z" fill="${top||color}"/>
+ ${shirt===2?'<path d="M43 117H102M42 127H104" stroke="white" stroke-width="5"/>':shirt===1?heart:shirt?star(73,125,11,'#fff7bd'):'<ellipse cx="73" cy="122" rx="16" ry="15" fill="#fff5df" stroke="none"/>'}
+ ${mirror(()=>'<ellipse cx="37" cy="129" rx="11" ry="15" fill="'+(i===4?'#393750':color)+'"/><path d="M51 102Q31 95 23 119L44 127L50 119" fill="'+(top||color)+'"/>')}
+ ${jewel===1||jewel===5?'<path d="M24 134L48 135" stroke="#ffd657" stroke-width="6"/><path fill="'+(jewel===1?'#ff6297':'#86f4ff')+'" d="M36 143L26 133L31 127H41L46 133Z"/>':''}
+ <path fill="${scarf}" d="M43 90Q70 97 103 90L102 104Q76 119 43 103Z"/>
+ ${jewel===2?Array.from({length:9},(_,j)=>'<circle cx="'+(45+j*7)+'" cy="'+(114-(j-4)**2*.52)+'" r="4.3" fill="white" stroke-width="1.4"/>').join(''):jewel===3||jewel===4?'<path d="M45 103L73 119L101 103" fill="none" stroke="#ffd351"/>'+(jewel===3?'<path d="M73 109L83 120L73 133L63 120Z" fill="#c589ff"/>':'<path d="M77 110A12 12 0 1 0 85 127Q68 130 77 110" fill="#f3faff"/>'):''}
+ ${jewel===6?Array.from({length:9},(_,j)=>'<ellipse cx="'+(43+j*7.5)+'" cy="'+(114-(j-4)**2*.52)+'" rx="6" ry="5" fill="none" stroke="#89551c" stroke-width="6"/><ellipse cx="'+(43+j*7.5)+'" cy="'+(114-(j-4)**2*.52)+'" rx="6" ry="5" fill="none" stroke="#ffdb58" stroke-width="3.8"/>').join('')+'<circle cx="73" cy="125" r="11" fill="#ffbf30" stroke="#8e5415" stroke-width="2"/>'+star(73,125,9,'#fffcd7'):jewel===7?'<path d="M43 98Q73 104 103 98V111Q73 120 43 111Z" fill="#272438"/>'+[51,65,81,95].map(x=>'<path transform="translate('+x+' '+(x===51||x===95?106:109)+')" d="M0-5L5 0L0 5L-5 0Z" fill="#eeeeff" stroke="none"/>').join(''):''}
+ ${mirror(()=>'<path d="'+ear+'" fill="'+(i===4?'#34334b':color)+'"/>'+(i===5?'<path d="M50 40L38 8M44 25L30 17" stroke="#795136" stroke-width="7"/>':i===4?'':'<ellipse cx="32" cy="'+(i===1?28:43)+'" rx="8" ry="'+(i===1?18:10)+'" transform="rotate(-19 32 40)" fill="#ffb5ad" stroke="none"/>'))}
  <path d="M24 49Q41 29 62 32L59 24L76 30L86 21L87 32Q118 31 126 62L136 73L126 75L132 82Q115 103 74 103Q33 103 13 83L20 77L9 74Z"/>
  <path d="M19 79Q28 54 58 75Q73 84 89 74Q117 55 127 79Q110 101 72 101Q36 100 19 79" fill="#fff6df" stroke="none"/>
- ${[46,100].map(x=>`<ellipse cx="${x}" cy="63" rx="7" ry="10" fill="#342e50"/><circle cx="${x-2}" cy="59" r="3" fill="white" stroke="none"/><ellipse cx="${x}" cy="80" rx="8" ry="4" fill="#ff9988" stroke="none"/>`).join('')}
- <path d="M67 76Q73 73 79 76L73 81Z" fill="#342e50"/><path d="M63 84Q73 95 83 84" fill="none" stroke-linecap="round"/>
- ${['','<path fill="#ffdc40" d="M49 32L41 6L62 17L73 2L83 17L105 6L97 33Z"/>','<path d="M22 51H121L113 72H86L73 58L60 72H32Z" fill="#3e3779"/><path d="M38 66L48 56M90 66L100 56" stroke="white"/>','<path fill="#634be0" d="M27 38L43 27L57 3L92 7L76 13L99 29L113 39Z"/><circle cx="64" cy="21" r="7" fill="#ffe150"/>'][h]}</g></svg>`
+ ${mirror(()=> (i===4?'<ellipse cx="46" cy="63" rx="16" ry="19" fill="#393750"/>':i===3?'<path d="M28 80L9 77M29 85L12 89" stroke-width="2"/>':i===5?'<circle cx="49" cy="46" r="4" fill="white" stroke="none"/>':'')+'<ellipse cx="46" cy="63" rx="7" ry="10" fill="#29233e"/><circle cx="44" cy="59" r="3" fill="white" stroke="none"/><ellipse cx="46" cy="80" rx="8" ry="4" fill="#ff9988" stroke="none"/>')}
+ <path d="M67 76Q73 73 79 76L73 81Z" fill="#342e50"/>${grin?'<path d="M59 84Q73 88 88 83Q76 105 59 84Z" fill="#3c2955" stroke-width="2"/><path d="M74 86L84 85L81 93L75 94Z" fill="'+(grin===1?'#ffd645':'#91f7ff')+'" stroke="none"/>'+(grin===2?shine(81,87,10):''):'<path d="M63 84Q73 95 83 84" fill="none"/>'}
+ ${earrings?mirror(()=>'<g transform="translate(19 84)" stroke-width="2"><circle r="3.6" fill="#fff3a1"/>'+['','<ellipse cy="9" rx="6" ry="9" stroke="#975521" stroke-width="5" fill="none"/><ellipse cy="9" rx="6" ry="9" stroke="#ffdf53" stroke-width="3" fill="none"/>','<path d="M0 2L-8 13H-2L-5 22L8 9H2L6 2Z" fill="#fcff44"/>','<path d="M0 20L-8 11C-12 3-4 0 0 6C4 0 12 3 8 11Z" fill="#ff5da2"/>'+shine(4,8,5)][earrings]+'</g>'):''}${headgear}</g></svg>`
+}
+let tabPet=0,pickPet=0
+function wish(){
+ const all=[]
+ for(let s=1;s<styles.length;s++)styles[s].forEach(([name,w,price],i)=>{
+  if(!owned(s,i))all.push({name,w,price,s,i,key:s+'-'+i})
+ })
+ return all.find(a=>a.key===Q.wish)||all.sort((a,b)=>a.w-b.w||a.price-b.price)[0]
+}
+function giftRow(){
+ const a=wish(),d=a?a.price-Q.gems:0
+ const msg=!a?'Deine Sammlung ist komplett':a.w>reached()?a.name+' · ab '+worlds[a.w][0]:a.name+(d>0?' · noch '+d+' 💎':' · jetzt anprobieren')
+ const preview=worn();if(a)preview[a.s]=a.i
+ return btn('dress',avatar(preview[0],preview[1],preview)+'<span>'+msg+'<small>+3 💎 extra pro Reiseetappe</small></span>›',a?a.key:'','trailGift')
+}
+function enterDress(key){
+ const [s,i]=String(key||'').split('-').map(Number)
+ tabPet=styles[s]?.[i]?s:0
+ pickPet=styles[s]?.[i]?i:worn()[tabPet]
+ go('atelier')
+}
+function atelier(){
+ const s=tabPet,i=pickPet,[label,w,price]=styles[s][i]
+ const fit=worn(),active=i===fit[s],mine=owned(s,i),locked=!mine&&w>reached(),key=s+'-'+i
+ function model(j){
+  const copy=fit.slice();copy[s]=j
+  return avatar(copy[0],copy[1],copy)
+ }
+ const detail=locked?'Ab '+worlds[w][0]+' · noch '+(5*w-Math.max(Q.en,Q.fr))+' '+(5*w-Math.max(Q.en,Q.fr)===1?'Etappe':'Etappen')+' in '+LANG[Q.en===Q.fr?L:Q.en>Q.fr?'en':'fr'].name:mine?active?'Ausgewählt':s?'In deiner Sammlung':petName(i):price+' 💎'+(price>Q.gems?' · noch '+(price-Q.gems)+' 💎':'')
+ const select=active?'':locked||!mine&&price>Q.gems?btn('journey','Zur Reise','','primary'):btn('wear',mine?s?i?'Anziehen':'Ablegen':'Auswählen':'Kaufen · '+price+' 💎',key,'primary')
+ return `<section class="closet"><div class="studio"><div class="row">${btn('home','‹ Reise','','plain')}<h2>Atelier</h2><small>💎 ${Q.gems}</small></div>
+ ${model(i)}
+ ${!s&&!mine?'<b>'+team[i]+'</b>':btn('rename',esc(petName(s?Q.hero:i))+' <span>✎</span>','','nameBtn plain')}</div>
+ <div class="dressTabs">${slots.map((t,j)=>btn('dressTab',t,j,j===s?'on':'')).join('')}</div>
+ <div class="dressInfo row"><div><b>${label}</b><small>${esc(detail)}</small></div>${select}</div>
+ ${!mine&&s?btn('wish',Q.wish===key?'♥ Gemerkt · entfernen':'♡ Auf die Wunschliste',key,'plain'):''}
+ <div class="rack">${styles[s].map(([n,world,cost],j)=>btn('tryPet',model(j)+n+'<small class="'+(owned(s,j)?'owned':'')+'">'+(fit[s]===j?'✓ Aktiv':owned(s,j)?s?'Im Schrank':'Verfügbar':world>reached()?'Welt '+(world+1):cost+' 💎')+'</small>',j,i===j?'on':'')).join('')}</div>
+ <small class="tip">Alle fünf Etappen einer Sprache öffnet sich die nächste Welt. Deine Outfits kannst du in beiden Sprachen tragen.</small></section>`
+}
+function renamePet(){
+ const j=tabPet?Q.hero:pickPet
+ if(!owned(0,j))return toast('Du kannst den Namen beim Freischalten wählen.')
+ openModal('<h2>Wie heißt dein Tier?</h2><label for="petName">Name für dein Tier</label><input id="petName" maxlength="16" class="wide" placeholder="'+team[j]+'" value="'+esc(Q.petNames[j])+'">'+btn('named','Übernehmen',j,'primary wide')+btn('mclose','Abbrechen','','plain wide'))
+ $('#petName').focus()
+}
+function petSave(){save();flushIdb();render();sound(true)}
+function wear(key){
+ const s=tabPet,i=pickPet
+ if(key!==s+'-'+i||worn()[s]===i)return
+ const [name,w,cost]=styles[s][i]
+ if(!owned(s,i)){
+  if(!s||w>reached()||Q.gems<cost)return
+  Q.peak=permanent();Q.gems-=cost;Q.closet[key]=true
+  if(Q.wish===key)delete Q.wish
+  toast(name+' gehört dir!')
+ }
+ Q[['hero','hat','shirt','pants','jewel','earrings','shoes','grin'][s]]=i
+ petSave()
+ if(!s&&!Q.petNames[i])renamePet()
 }
 function scene(w){
  const [,sky,grass,shade]=w
@@ -1247,9 +1407,10 @@ function home(){
  if(Q.skin===5)w.splice(1,3,"#9691f7","#bce3ff","#635cc5")
  return `${meter()}<div class="map">${scene(w)}<div class="title"><div class="tag">Welt ${k+1} · ${LANG[L].name}</div><h1>${w[0]}</h1></div>
  ${[[200,400],[298,335],[167,289],[111,215],[207,124]].map(([x,y],j)=>`<button aria-label="${missions[j]}" class="node ${j===n?'here':j<n?(Q.gold[L+(k*5+j)]?'done crown':'done'):''}" style="left:${x/4}%;top:${y/4.7}%" data-act="node" data-v="${j}">${j<n?(Q.gold[L+(k*5+j)]?'👑':'✓'):j===n?'▶':['★','◆','🎁','⚡','🏆'][j]}</button>`).join('')}
- <div class="friend">${avatar()}</div></div>
+ <button class="friend" data-act="dress" aria-label="Tier auswählen und anziehen">${avatar()}<span>${Q.petNames[Q.hero]?esc(petName())+' ✎':'Mein Tier ›'}</span></button></div>
  <div class="panel"><div class="row"><strong>${missions[n]}</strong><small>Etappe ${n+1} von 5</small></div>
  ${btn('start','▶ &nbsp; '+(both()?'Weiterspielen':'Jetzt spielen')+' · '+LANG[L].name,'','primary wide')}
+ ${giftRow()}
  ${btn('fresh','Nur neue Vokabeln lernen','','wide fresh')}</div>
  <div class="row"><small>${both()?'✓ Tagesziel geschafft':'Beide Sprachen · +10 💎'}</small>${btn('go','Level '+(1+Math.floor(Q.xp/100))+' ›','club','plain')}</div>
  <button class="daily hub row" data-act="go" data-v="club"><b>⚡</b><span>Tagesmissionen<small>${Q.boost?'⚡ Doppelte XP bereit':challenge().hits>=challenge().target?'✓ Trefferbonus gesammelt':challenge().target+' Treffer für 5 💎 · '+challenge().hits+' geschafft'}</small></span><b>›</b></button>`
@@ -1259,7 +1420,7 @@ function render(){
  const nav=['home','book','arcade','club','settings']
  $('main').innerHTML=(!storageOK?'<p>Browserspeicher eingeschränkt. Bitte den Lernstand sichern.</p>':'')+(R?play():`
  <header><b>Lingo<i>Quest</i><span class="version">v${APP_VERSION.split("-").pop()}</span></b>${btn('lang',LANG[L].flag+' '+L.toUpperCase()+' ▾')} ${btn('go','🔥 '+streak()+'　💎 '+Q.gems,'club','plain')}</header>
- ${({home,book,club,settings})[view]()}
+ ${({home,book,club,settings,atelier})[view]()}
  <nav>${nav.map((v,i)=>btn(v==='arcade'?'arcade':'go',`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"><path d="${i===2?'M8 5h8q4 0 5 6l1 6q0 5-6-1H8q-6 6-6 1l1-6q1-6 5-6ZM6 11h4m-2-2v4m7-2h.1m2.8-2h.1':icons[i>2?i-1:i]}"/></svg>`+['Reise','Wörter','Spiele','Erfolge','Optionen'][i],v,v===view?'on':v==='arcade'?'arcade':'')).join('')}</nav>`)
  if(view==='settings'&&!R)fillSnaps()
 }
@@ -1272,9 +1433,8 @@ function book(){
  <h2>Wortschatz · ${pool().length}</h2><div class="card">${pool().map(c=>`<div class="wordVoice"><details><summary>${prog(c.id).box>=4?'⭐ ':''}${esc(c.q)} · ${esc(c.a)}</summary>${abbrHint(c)}${speakers(c,false,'slow')}<p>${esc(c.ex)}<br>${esc(c.exd)}</p><small>${esc(c.f)} ${wordNote(c)} · ${prog(c.id).ok}× richtig</small></details>${speakers(c,false,'icon')}</div>`).join('<hr style="border:1px solid #eef2fa">')}</div>`
 }
 function club(){
- return `<h1>Deine Erfolge</h1><div class="card center"><div class="avatar">${avatar()}</div><h2>${team[Q.hero]} · Level ${1+Math.floor(Q.xp/100)}</h2><progress max="100" value="${Q.xp%100}"></progress><p>${Q.xp} XP · 💎 ${Q.gems} · 🔥 ${streak()} Tage</p><small>Rekord: ${Q.record} Treffer am Stück</small></div>
- ${dashboard()}<h2>Dein Team</h2><p class="small">Deine Diamanten bleiben beim Freischalten erhalten.</p><div class="grid">${team.map((name,i)=>btn('hero','<div class="avatar">'+avatar(i,0)+'</div>'+name+(permanent()<i*30?' · '+i*30+' 💎':''),i,i===Q.hero?'on':'')).join('')}</div>
- <h3>Outfits</h3><div class="grid">${gear.map((name,i)=>btn('hat',name+(permanent()<i*15?' · '+i*15+' 💎':''),i,i===Q.hat?'on':'')).join('')}</div>
+ return `<h1>Deine Erfolge</h1><div class="card center"><div class="avatar">${avatar()}</div><h2>${esc(petName())} · Level ${1+Math.floor(Q.xp/100)}</h2><progress max="100" value="${Q.xp%100}"></progress><p>${Q.xp} XP · 💎 ${Q.gems} · 🔥 ${streak()} Tage</p><small>Rekord: ${Q.record} Treffer am Stück</small></div>
+ ${btn('dress','Mein Tier & Outfits','','wide')}${dashboard()}
  <div class="card"><h3>Abzeichen</h3>${['🌱 Erste Runde','🔥 Drei Tage in Folge','⚡ Fünf Treffer am Stück','🌍 Beide Sprachen','🏆 Gipfelsieg'].map((t,i)=>[Q.rounds,Q.fire>=3,Q.record>=5,Q.en&&Q.fr,Math.max(Q.en,Q.fr)>=5][i]?'<p>'+t+'</p>':'').join('')||'Spiele eine Runde für dein erstes Abzeichen.'}</div>`
 }
 function settings(){
@@ -1614,7 +1774,10 @@ function finishRound(){
  const index=Q[L]
  Q.levels[L+index]=[...new Set(R.tasks.flatMap(t=>(t.pairs||[t.c]).map(c=>c.id)))]
  if(index%5===2)chestPrize(notes)
+ const before=reached()
  Q[L]++
+ if(total){R.gems+=3;notes.push('Reisebonus +3 💎')}
+ if(reached()>before)notes.push(worlds[reached()][0]+' · Neue Looks im Atelier!')
  }
  if(total){Q.rounds++;payTasks(d,notes)}
  if(Math.floor((Q.xp+R.xp)/100)>Math.floor(Q.xp/100))notes.push('Levelaufstieg!')
@@ -1631,7 +1794,7 @@ function resultView(){
  <h1>${title}</h1>${R.perfect?'<div class="spark">★ ★ ★</div>':''}
  <p>${R.hits} Treffer${R.best>=3?' · Beste Combo ×'+R.best:''}</p>
  <h2>+${R.xp} XP　+${R.gems} 💎</h2><p class="small">${esc(R.bonus)}</p>
- ${meter()}${switchDue()?btn('course','Weiter mit '+LANG[other()].name,other(),'primary wide'):btn('again',R.mode==='review'||R.mode==='fresh'&&!pool().some(freshWord)?'Normal weiterspielen':R.mode==='fresh'?'Weitere neue Wörter':R.mode==='gold'?'Noch ein Goldversuch':'Noch eine Runde','','primary wide')}
+ ${!R.mode?giftRow():''}${meter()}${switchDue()?btn('course','Weiter mit '+LANG[other()].name,other(),'primary wide'):btn('again',R.mode==='review'||R.mode==='fresh'&&!pool().some(freshWord)?'Normal weiterspielen':R.mode==='fresh'?'Weitere neue Wörter':R.mode==='gold'?'Noch ein Goldversuch':'Noch eine Runde','','primary wide')}
  ${R.missed.size?btn('review','Knifflige Wörter üben · '+R.missed.size,'','wide'):''}
  ${btn('arcade','🎮 Minispiele','','wide')}${btn('home','Zur Karte','','plain wide')}</section>`
 }
@@ -1813,11 +1976,14 @@ Object.assign(actions,{
  toggle:v=>{Q[v]=!Q[v];save();render();if(Q[v])sound()},
  kbd:()=>{S.set.kbd=S.set.kbd==='system'?'auto':'system';save();render()},
  install:()=>installEvt?.prompt(),backup:openBackup,restore:openRestore,
- hero:v=>equip('hero',+v,30),hat:v=>equip('hat',+v,15)
+ dress:enterDress,journey:()=>go('home'),rename:renamePet,wear,
+ dressTab:v=>{tabPet=+v;pickPet=worn()[tabPet];render()},
+ tryPet:v=>{pickPet=+v;render()},
+ named:v=>{const name=$('#petName').value.trim().slice(0,16);if(!name)return toast('Gib einen Namen ein.');Q.petNames[v]=name;closeModal();petSave()},
+ wish:v=>{Q.wish=Q.wish===v?'':v;save();render();toast(Q.wish?'Auf der Reisekarte gemerkt ♥':'Wunsch entfernt')}
 })
-function equip(k,i,price){if(i*price>permanent())return toast('Ab '+i*price+' Diamanten verfügbar');Q[k]=i;save();sound();render()}
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(b&&!b.disabled)actions[b.dataset.act]?.(b.dataset.v)})
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='answer'){e.preventDefault();submit()}})
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='petName'){e.preventDefault();$('#mdl [data-act=named]').click()}else if(e.key==='Enter'&&e.target.id==='answer'){e.preventDefault();submit()}})
 $('#imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{showImport(await unpack(await f.text()),f.name)}catch{toast('Sicherung nicht lesbar.')}e.target.value=''}
 window.addEventListener('pagehide',flushIdb)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flushIdb()})
