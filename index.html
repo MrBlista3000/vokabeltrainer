@@ -170,6 +170,9 @@ nav .arcade{color:#6847e7}nav .arcade svg{fill:#ece6ff}
 .studio .twinkle,.friend .twinkle,.avatar .twinkle{animation:glint 3.8s ease-in-out infinite}
 @keyframes glint{0%,62%,92%,100%{opacity:.15;transform:scale(.42)}78%{opacity:1;transform:scale(1.18) rotate(90deg)}}
 }
+.formsheet em{color:#6033bc;font-style:normal;background:#efeaff;border-radius:6px;padding:1px 3px}
+.formLine{display:flex;justify-content:space-between;align-items:center;text-align:left;gap:8px;padding:10px 0;border-bottom:1px solid #26405118}
+.formLine:last-child{border:0}.formLine b{text-align:right}.formsheet h2{margin:0 0 8px}
 </style></head><body><main></main><input hidden type=file id=imp accept=".json,application/json">
 <script type="text/plain" id="vokabeln">
 # ---------------- FRANZÖSISCH ----------------
@@ -556,7 +559,7 @@ close-up|Nahaufnahme|Close-ups are good when you want to show a person's face an
 
 <script>
 'use strict';
-const APP_VERSION = 'LingoQuest-2.5';
+const APP_VERSION = 'LingoQuest-2.6';
 /* ---------- Hilfsfunktionen ---------- */
 const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1795,11 +1798,12 @@ function resultView(){
  <p>${R.hits} Treffer${R.best>=3?' · Beste Combo ×'+R.best:''}</p>
  <h2>+${R.xp} XP　+${R.gems} 💎</h2><p class="small">${esc(R.bonus)}</p>
  ${!R.mode?giftRow():''}${meter()}${switchDue()?btn('course','Weiter mit '+LANG[other()].name,other(),'primary wide'):btn('again',R.mode==='review'||R.mode==='fresh'&&!pool().some(freshWord)?'Normal weiterspielen':R.mode==='fresh'?'Weitere neue Wörter':R.mode==='gold'?'Noch ein Goldversuch':'Noch eine Runde','','primary wide')}
- ${R.missed.size?btn('review','Knifflige Wörter üben · '+R.missed.size,'','wide'):''}
+ ${R.missed.size?btn('review',R.mode==='forms'?'Formen wiederholen':'Knifflige Wörter üben · '+R.missed.size,'','wide'):''}
  ${btn('arcade','🎮 Minispiele','','wide')}${btn('home','Zur Karte','','plain wide')}</section>`
 }
 function again(){
- if(R.mode==='gold')goldRound(R.level)
+ if(R.mode==='forms')startForms(R.topic)
+ else if(R.mode==='gold')goldRound(R.level)
  else if(R.game)beginGame(R.mode)
  else actions.more()
 }
@@ -1818,7 +1822,161 @@ function bossPanel(){
  <div>Gipfelduell · <em>${stars}</em><br><small>${R.i<R.initial-3?'Drei Schreibaufgaben im Finale':'Pro richtigem Wort ein Stern'}</small></div></div>`
 }
 function confetti(){for(let i=0;i<38;i++){const f=document.createElement('i');f.className='flake';f.style.cssText=`left:${Math.random()*96}%;background:${rnd(coats)};animation-delay:${Math.random()*.6}s`;document.body.append(f);setTimeout(()=>f.remove(),2700)}}
+// Each row describes one answer, independent of the book's original vocabulary key.
+const formExamples={
+ 'être':['Je ___ à Paris.','Tu ___ ici.','Max ___ au collège.','Nous ___ à Lyon.','Vous ___ à Paris.','Max et Lola ___ à Paris.'],
+ 'chanter':['Je ___ à la maison.','Tu ___ bien.','Lola ___ une chanson.','Nous ___ ensemble.','Vous ___ très bien.','Les amis ___ ensemble.'],
+ 'to freeze':['The lake ___ last night.','The lake has ___.'],
+ 'to break':['I ___ my leg yesterday.','I have ___ my leg.'],
+ 'to steal':['The dog ___ a sausage yesterday.','The dog has ___ a sausage.'],
+ 'to think of':['I ___ of you yesterday.','I have ___ of a new game.'],
+ 'to send':['I ___ a message yesterday.','I have ___ a message.'],
+ 'to set up':['We ___ a tent yesterday.','We have ___ a tent.'],
+ 'to let sb down':['You ___ me down yesterday.','You have ___ me down.'],
+ 'could':['When I was five, I ___ swim.'],
+ 'child':'Three ___ are playing outside.',
+ 'city':'London and Paris are big ___.',
+ 'century':'Two ___ are 200 years.',
+ 'mouse':'My sister has two ___.',
+ 'une chanson':'Nous chantons ___ ensemble.',
+ 'un jeu vidéo / des jeux vidéo':'Tu aimes ___ ?'
+}
+const formGroup=c=>c.f.startsWith('Plural:')||c.q==='child'?'plural':'verbs'
+const formKey=r=>r.c.id+'#f:'+r.idx
+const formScore=r=>S.cards[formKey(r)]||{}
+function formRows(c){
+ const ex=formExamples[c.q],plural=formGroup(c)==='plural'
+ const make=(idx,base,label,sol,sentence,hint)=>({c,idx,base,label,sol,sentence,hint,plural})
+ if(plural){
+  const one=c.q.split(' / ')[0],many=c.f.replace(/^Plural: /,'').replace(/^child – /,'')
+  return [make(0,one,'Mehrzahl',many,ex,'Mehrzahl von '+one)]
+ }
+ if(c.lang==='fr')return c.f.split(', ').map((x,i)=>{
+  const [label,sol]=x.split(' ')
+  return make(i,c.q,label,sol,ex[i],['ich','du','er / sie / man','wir','ihr / Sie','sie (mehrere)'][i])
+ })
+ const [base,...past]=c.f.split(' – ')
+ return past.map((sol,i)=>make(i,base,i?'Past Participle':'Simple Past',sol,ex[i],i?'3. Form · nach have / has':'2. Form · Vergangenheit'))
+}
+function formsMenu(){
+ const cards=pool().filter(c=>c.f)
+ const verbs=cards.filter(c=>formGroup(c)==='verbs')
+ const nouns=cards.filter(c=>formGroup(c)==='plural')
+ openModal('<h2>Formen üben</h2><p>Erst anschauen, dann fünf kurze Aufgaben.</p>'+
+ (L==='fr'?verbs.map(c=>btn('formTopic',esc(c.q)+' · '+esc(c.a),c.q,'wide')).join(''):verbs.length?btn('formTopic','Unregelmäßige Verben','verbs','wide'):'')+
+ (nouns.length?btn('formTopic','Einzahl und Mehrzahl','plural','wide'):'')+
+ btn('mclose','Zurück','','plain wide'))
+}
+function paintForm(r,sol=r.sol){
+ let n=0
+ if(r.c.q==='chanter')n=5
+ else if(!r.plural&&r.c.lang==='en'&&sol!==r.base){
+  while(n<sol.length&&sol[n]===r.base[n])n++
+ }
+ else if(r.plural){
+  const singular=r.base.replace(/^un[e]? /,'')
+  const word=sol.replace(/^des /,'')
+  while(n<singular.length&&singular[n]===word[n])n++
+  n+=sol.length-word.length
+  if(sol.endsWith(' vidéo'))return 'des jeu<em>x</em> vidéo'
+ }
+ return esc(sol.slice(0,n))+'<em>'+esc(sol.slice(n))+'</em>'
+}
+function formLine(r){
+ return '<div class="formLine"><span>'+esc(r.plural?r.base:r.c.lang==='fr'?r.label:r.base+' · '+(r.idx?'3. Form':'2. Form'))+'</span><b>'+paintForm(r)+'</b></div>'
+}
+function formIntro(){
+ const rows=R.formRows
+ const title=R.topic==='plural'?'Einzahl → Mehrzahl':L==='fr'?rows[0].base+' · '+rows[0].c.a:'Unregelmäßige Verben'
+ return `<section class="play">${meter()}<div class="row">${btn('quit','✕','','plain')}<small>Lernkarte · 5 Aufgaben</small></div>
+ <div class="card formsheet"><h2>${esc(title)}</h2>${L==='en'&&!rows[0].plural?'<small>2. Form · Simple Past (gestern)<br>3. Form · Past Participle (nach have / has)</small>':''}
+ ${rows.map(formLine).join('')}</div>
+ ${btn('formReady','Los geht’s','','primary wide')}</section>`
+}
+function makeForms(cards,topic){
+ const selected=cards.filter(c=>formGroup(c)===topic||c.q===topic)
+ const rank=r=>{const p=formScore(r);return (p.weak?-1:Math.min(4,p.stars||0))*1e14+(p.t||0)}
+ const byRank=(a,b)=>rank(a)-rank(b)
+ const pack=shuffle(selected).sort((a,b)=>Math.min(...formRows(a).map(rank))-Math.min(...formRows(b).map(rank))).slice(0,3)
+ const rows=pack.flatMap(formRows)
+ const order=shuffle(rows).sort(byRank)
+ const level=rows.reduce((n,r)=>n+(formScore(r).stars||0),0)/rows.length
+ const modes=['tap','pair','gap',level>=2?'type':'piece','type']
+ if(level>=3)modes[2]='type'
+ const tasks=[]
+ function base(r,style){return {kind:'forms',style,c:r.c,row:r,ask:r.plural?r.base:r.c.lang==='fr'?r.label+' ___':r.base,help:r.plural?'Bilde die Mehrzahl':r.c.lang==='fr'?r.base+' · '+r.hint:r.label+' · '+r.hint,sol:r.sol}}
+ function options(t,other){
+  const distract=shuffle([...new Set(other.filter(x=>x&&x!==t.sol))]).slice(0,2)
+  t.choices=shuffle([t.sol,...distract])
+ }
+ for(const [j,style] of modes.entries()){
+  const r=order[[1,2,3,4,0][j]%order.length],t=base(r,style)
+  if(style==='pair'){
+   const picks=[]
+   for(const a of [r,...order]){
+    const q=a.plural?a.base:L==='fr'?a.label:a.base
+    if(!picks.some(x=>x.q===q||x.a===a.sol)&&(a.plural||L==='fr'||a.idx===r.idx))picks.push({q,a:a.sol,id:a.c.id,row:a})
+    if(picks.length===3)break
+   }
+   if(picks.length===1){
+    if(r.plural)picks.splice(0,1,{q:'Einzahl',a:r.base,id:r.c.id,row:r},{q:'Mehrzahl',a:r.sol,id:r.c.id,row:r})
+    else if(r.base!==r.sol){picks[0].q=r.label;picks.unshift({q:'Grundform',a:r.base,id:r.c.id,row:r})}
+   }
+   if(picks.length===1&&L==='fr'&&!r.plural){
+    const alt=formRows(r.c).find(x=>x.sol!==r.sol)
+    picks.push({q:alt.label,a:alt.sol,id:alt.c.id,row:alt})
+   }
+   if(picks.length>1){
+    Object.assign(t,{pairs:picks,right:shuffle(picks),matched:[],ask:r.plural?'Einzahl und Mehrzahl':L==='fr'?r.base:r.label,help:'Tippe links und rechts ein Paar an.'})
+    if(t.right.every((x,k)=>x===picks[k]))t.right.reverse()
+   }else t.style='tap'
+  }
+  if(style==='gap'){t.ask=r.sentence;t.help=r.plural?r.base+' · Mehrzahl':r.c.lang==='fr'?r.base:r.base+' · '+r.label}
+  if(t.style==='type'&&r.plural&&L==='fr'){
+   t.ask=r.base+' → des ___';t.sol=r.sol.slice(4);t.help='Schreibe die Mehrzahl ohne „des“.'
+  }
+  if(style==='piece'){
+   const chunks={
+    suis:['s','uis','ommes','ont'],es:['e','s','st','sse'],est:['e','st','s','ste'],sommes:['s','ommes','uis','ont'],êtes:['ê','tes','t','tent'],sont:['s','ont','uis','ommes'],
+    'des jeux vidéo':['des jeu','x vidéo',' vidéo','s vidéo'],'des chansons':['des chanson','s','x','es'],
+    children:['child','ren','s','es'],cities:['cit','ies','ys','es'],centuries:['centur','ies','ys','es'],mice:['m','ice','ouses','ouse'],
+    froze:['fr','oze','ozen','eeze'],frozen:['fr','ozen','oze','eeze'],broke:['br','oke','oken','eak'],broken:['br','oken','oke','eak'],
+    stole:['st','ole','olen','eal'],stolen:['st','olen','ole','eal'],thought:['th','ought','ink','inks'],sent:['sen','t','d','ds'],
+    let:['le','t','ts','tting'],'set up':['se','t up','ts up','tting up'],could:['c','ould','an']
+   }
+   const [stem,end,...others]=r.c.q==='chanter'?['chant',r.sol.slice(5),'e','es','ons','ez','ent']:chunks[r.sol]
+   t.sol=end;t.ask=(r.plural?'':L==='fr'?r.label+' ':'')+stem+'…'
+   t.help=r.plural?r.base+' · Mehrzahl':L==='fr'?r.base:r.base+' · '+r.label
+   options(t,others)
+  }else if(!t.pairs&&style!=='type'){
+   const other=r.plural?[r.base,...rows.map(x=>x.sol),r.c.lang==='fr'?r.sol.replace('des ','').replace('chansons','chanson'):r.base+'s']:L==='fr'?rows.map(x=>x.sol):[r.base,...formRows(r.c).map(x=>x.sol),...rows.map(x=>x.sol),...({let:['lets','letting'],'set up':['sets up','setting up'],can:['may','must'],think:['thinking'],send:['sending']}[r.base]||[])]
+   options(t,other)
+  }
+  tasks.push(t)
+ }
+ return {rows,tasks}
+}
+function startForms(topic,review=[]){
+ closeModal()
+ const cards=(review.length?review:pool()).filter(c=>c.f)
+ if(!cards.length)return formsMenu()
+ const group=topic||(L==='fr'&&formGroup(cards[0])==='verbs'?cards[0].q:formGroup(cards[0]))
+ const {rows,tasks}=makeForms(cards,group)
+ resumeClock()
+ R={tasks,formRows:rows,topic:group,showForms:true,missed:new Set(),best:0,initial:tasks.length,i:0,hits:0,run:0,mode:'forms',started:Date.now()}
+ render();scrollTo(0,0)
+}
+function formMark(r,result){
+ const key=formKey(r),old=formScore(r)
+ S.cards[key]={stars:result==='ok'?Math.min(4,(old.stars||0)+1):0,weak:result!=='ok',t:Date.now(),last:today()}
+}
+function formFeedback(t){
+ const solution=t.pairs?t.pairs.map(row=>'<div class="formLine"><span>'+esc(row.q)+'</span><b>'+esc(row.a)+'</b></div>').join(''):t.style==='gap'?esc(t.row.sentence).replace('___',paintForm(t.row)):formLine(t.row)
+ return '<div class="card formsheet pop '+(t.result==='ok'?'good':'hint')+'" role="status"><h2>'+(t.result==='ok'?'Genau!':esc(t.message||'So geht’s'))+'</h2>'+solution+'</div>'+btn('next',R.i===R.tasks.length-1?'Ziel erreichen':'Weiter','','primary wide')
+}
+
 function start(mode='',review=[],level=null){
+ if(mode==='forms')return startForms()
  askPersist()
  const boss=!mode&&Q[L]%5===4
  const cards=shuffle(['review','gold'].includes(mode)?review:pool().filter(c=>mode==='fresh'?freshWord(c):mode!=='forms'||c.f))
@@ -1853,7 +2011,7 @@ function start(mode='',review=[],level=null){
  if(kind==='sentence')Object.assign(task,{ask:c.exd,sol:c.ex.trim()})
  }
  if(kind==='gap')Object.assign(task,{ask:z.pre+' ___ '+z.post,sol:z.ans,help:c.exd})
- if(kind==='forms')Object.assign(task,{ask:(c.f.startsWith('Plural:')?'Plural von ':'')+c.q,sol:c.f,help:c.f.includes('il/elle')?'Je, tu, il/elle/on, nous, vous, ils/elles · mit Pronomen':' '})
+
  tasks.push(task)
  }
  if(mode==='fresh'){
@@ -1882,14 +2040,16 @@ function start(mode='',review=[],level=null){
  render();scrollTo(0,0)
 }
 const current=()=>R.tasks[R.i]
-const labels={choose:'Wähle die Übersetzung',match:'Verbinde die Wörter',sentence:'Baue den Satz',letters:'Sortiere die Buchstaben',gap:'Fülle die Lücke',write:'Schreibe auf ',forms:'Nenne die Formen'}
+const labels={choose:'Wähle die Übersetzung',match:'Verbinde die Wörter',sentence:'Baue den Satz',letters:'Sortiere die Buchstaben',gap:'Fülle die Lücke',write:'Schreibe auf ',forms:'Formen üben'}
 function play(){
  if(R.over)return resultView()
  if(R.game)return gameView()
+ if(R.showForms)return formIntro()
  const t=current(),k=t.kind
  if(t.intro)return intro(t)
  let body=''
- if(t.result)body=`<div class="card pop ${t.result==='ok'?'good':'hint'}" role="status"><h2>${t.result==='ok'?R.run>=3?'Combo ×'+R.run+' ✨':rnd(['Volltreffer!','Stark!','Genau richtig!']):esc(t.message||'So geht’s!')}</h2>${k==='match'?t.pairs.map(c=>'<div class="speakList"><span>'+esc(c.q)+' · '+esc(c.a)+abbrHint(c)+'</span>'+speakers(c)+'</div>').join(''):'<p>'+esc(t.sol)+'</p>'}${k==='match'?'':(k==='choose'?'':speakers(t.c))+'<p>'+esc(t.c.q)+' · '+esc(t.c.a)+'</p>'+(t.ask===t.c.q?'':abbrHint(t.c))+'<small>'+esc(t.c.ex)+'<br>'+esc(t.c.exd)+'<br>'+wordNote(t.c)+'</small>'}</div>${btn('next',R.i===R.tasks.length-1?'Ziel erreichen':'Weiter','','primary wide')}`
+ if(t.result&&t.row)body=formFeedback(t)
+ else if(t.result)body=`<div class="card pop ${t.result==='ok'?'good':'hint'}" role="status"><h2>${t.result==='ok'?R.run>=3?'Combo ×'+R.run+' ✨':rnd(['Volltreffer!','Stark!','Genau richtig!']):esc(t.message||'So geht’s!')}</h2>${k==='match'?t.pairs.map(c=>'<div class="speakList"><span>'+esc(c.q)+' · '+esc(c.a)+abbrHint(c)+'</span>'+speakers(c)+'</div>').join(''):'<p>'+esc(t.sol)+'</p>'}${k==='match'?'':(k==='choose'?'':speakers(t.c))+'<p>'+esc(t.c.q)+' · '+esc(t.c.a)+'</p>'+(t.ask===t.c.q?'':abbrHint(t.c))+'<small>'+esc(t.c.ex)+'<br>'+esc(t.c.exd)+'<br>'+wordNote(t.c)+'</small>'}</div>${btn('next',R.i===R.tasks.length-1?'Ziel erreichen':'Weiter','','primary wide')}`
  else if(t.choices)body=t.choices.map((x,i)=>btn('choose',esc(x),i,'wide')).join('')
  else if(t.pairs){
  const col=(arr,side)=>'<div>'+arr.map(c=>{const j=t.pairs.indexOf(c);return t.matched.includes(j)?'<button disabled class="good wide">✓</button>':btn('pair',esc(c[side]),side+j,'wide '+(t.selected===side+j?'on':''))}).join('')+'</div>'
@@ -1900,7 +2060,7 @@ function play(){
  }else body=`<input id="answer" aria-label="Antwort" placeholder="Deine Antwort" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="off" ${ownKbd()?'readonly':''}>${ownKbd()?kbdHtml(L):''}`
  return `<section class="play">${meter()}<div class="row">${btn('quit','✕','','plain')}<progress class="step ${R.run>=3?'lit':''}" max="${R.tasks.length}" value="${R.i+(t.result?1:0)}"></progress><small>${R.i+1}/${R.tasks.length}</small></div>
  ${R.boss?bossPanel():R.mode==='gold'?'<div class="boss">👑 Legendär · 80 % beim ersten Versuch</div>':''}
- <div class="row"><div class="avatar" style="margin:0">${avatar()}</div><strong>${labels[k]+(k==='write'?LANG[L].name:'')}</strong></div>
+ <div class="row"><div class="avatar" style="margin:0">${avatar()}</div><strong>${t.row?({tap:'Wähle die Form',pair:'Finde die Paare',gap:'Was passt in die Lücke?',piece:'Ergänze das Wort',type:'Schreibe die Form'})[t.style]:labels[k]+(k==='write'?LANG[L].name:'')}</strong></div>
  <div class="card"><h2>${esc(t.ask)}</h2>${t.ask===t.c?.q?abbrHint(t.c):''}${k==='choose'?speakers(t.c):''}${t.help?'<p>'+esc(t.help)+'</p>':''}</div>
  <div>${body}</div><div class="bottom">${t.result?'':(!t.pairs&&!t.choices?btn('check','Prüfen','','primary wide'):'')+btn('skip','Lösung zeigen','','plain wide')}</div></section>`
 }
@@ -1921,8 +2081,18 @@ function answer(r,msg){
  t.result=r;t.message=msg
  const ok=r==='ok',d=dayRec(today()),now=Date.now()
  for(const c of t.pairs||[t.c])noteWord(c)
- if(ok&&t.kind==='write')d.writes=(d.writes||0)+1
- if(t.pairs){for(let i=0;i<t.pairs.length;i++)grade(t.pairs[i],'match',t.matched.includes(i)?'ok':'mid')}
+ if(ok&&(t.kind==='write'||t.style==='type'))d.writes=(d.writes||0)+1
+ if(t.row){
+ const seen=new Set()
+ for(const a of t.pairs||[t]){
+ const key=formKey(a.row)
+ if(seen.has(key))continue
+ seen.add(key)
+ const res=t.pairs?t.pairs.some((x,i)=>formKey(x.row)===key&&(!t.matched.includes(i)||t.tricky?.has(i)))?'mid':'ok':r
+ grade(a.row.c,'forms',res);formMark(a.row,res)
+ }
+ }
+ else if(t.pairs){for(let i=0;i<t.pairs.length;i++)grade(t.pairs[i],'match',t.matched.includes(i)?'ok':'mid')}
  else grade(t.c,t.kind,r)
  for(const a of [d,d[L]]){a.n++;if(ok)a.ok++}
  if(ok){R.hits++;Q.record=Math.max(Q.record,++R.run);R.best=Math.max(R.best,R.run);sound();if(R.run===3||R.run===6){confetti();toast(R.run===3?'Drei am Stück! ✨':'Sechs Treffer! 🔥',1000)}}else{
@@ -1930,6 +2100,13 @@ function answer(r,msg){
  if(t.pairs)t.pairs.forEach((c,i)=>{if(!t.matched.includes(i)||t.tricky?.has(i))R.missed.add(c)})
  else R.missed.add(t.c)
  R.run=0
+ if(t.row&&t.pairs){
+ const missed=t.pairs.find((a,i)=>!t.matched.includes(i)||t.tricky?.has(i))
+ if(missed&&R.tasks.length<R.initial+2){
+ const row=missed.row
+ R.tasks.push({kind:'forms',style:'tap',c:row.c,row,ask:row.sentence,help:row.plural?'Mehrzahl':row.base,sol:row.sol,choices:shuffle(t.pairs.map(x=>x.a)),retry:true})
+ }
+ }
  if(R.mode!=='gold'&&!t.retry&&!t.pairs&&R.tasks.length<R.initial+2)R.tasks.push({...t,retry:true,result:null,used:[]})
  }
  save();render();scrollTo(0,0)
@@ -1957,8 +2134,8 @@ Object.assign(actions,{
  unit:v=>{S.set.units[L]=[v];go('book')},all:()=>{S.set.units[L]=UNITS.filter(u=>u.lang===L).map(u=>u.id);go('book')},
  course:v=>{const playNow=R?.over;L=S.set.lang=v;save();if(playNow)start();else render()},
  start:()=>start(),fresh:()=>start('fresh'),ready:()=>{current().intro=false;render();scrollTo(0,0)},
- units:()=>{closeModal();go('book')},review:()=>start('review',[...R.missed]),
- more:()=>start(R.mode==='review'||R.mode==='fresh'&&!pool().some(freshWord)?'':R.mode),write:()=>start('write'),forms:()=>start('forms'),
+ units:()=>{closeModal();go('book')},review:()=>R.mode==='forms'?startForms(R.topic,[...R.missed]):start('review',[...R.missed]),
+ more:()=>start(R.mode==='review'||R.mode==='fresh'&&!pool().some(freshWord)?'':R.mode),write:()=>start('write'),forms:formsMenu,formTopic:v=>startForms(v),formReady:()=>{R.showForms=false;render();scrollTo(0,0)},
  node:v=>{const n=Q[L]%5;if(+v===n)return start()
  if(+v<n)return openModal('<h2>👑 '+missions[v]+'</h2><p>Schreibe 80 % der Wörter direkt richtig für deine goldene Krone.</p>'+btn('gold','Legendär spielen',Q[L]-n+Number(v),'primary wide')+btn('mclose','Zurück','','wide'))
  toast(missions[v]+' · Bald auf deiner Reise')},
