@@ -134,7 +134,7 @@ nav .arcade{color:#6847e7}nav .arcade svg{fill:#ece6ff}
 .wordVoice details .voice{margin:8px 0;min-height:40px}
 .wordVoice+hr{margin:8px 0}
 .voiceRow button{touch-action:manipulation}
-</style></head><body><main></main><input hidden type=file id=imp accept=".json,application/json">
+.abbrHint{display:block;color:#546782;font:500 12px/1.4 system-ui;margin:3px 0 7px;letter-spacing:normal}</style></head><body><main></main><input hidden type=file id=imp accept=".json,application/json">
 <script type="text/plain" id="vokabeln">
 # ---------------- FRANZÖSISCH ----------------
 @fr|fr-ad|Au début (S. 158)
@@ -520,7 +520,7 @@ close-up|Nahaufnahme|Close-ups are good when you want to show a person's face an
 
 <script>
 'use strict';
-const APP_VERSION = 'LingoQuest-2.4.1';
+const APP_VERSION = 'LingoQuest-2.4.2';
 /* ---------- Hilfsfunktionen ---------- */
 const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1175,6 +1175,12 @@ function stopVoice(){
  if(activeVoice){activeVoice.classList.remove('speaking');activeVoice.removeAttribute('aria-busy')}
  activeVoice=null
 }
+function abbrHint(c){
+ const names={qn:'quelqu’un',qc:'quelque chose',sb:'somebody',sth:'something'}
+ const keys=c?.q.match(/\b(qn|qc|sb|sth)\b/g)
+ return keys?'<span class="abbrHint">'+[...new Set(keys)].map(k=>k+' = '+names[k]).join(' · ')+'</span>':''
+}
+const wordNote=c=>c.n?.startsWith("qn = quelqu'un =")?'':esc(c.n)
 function speakers(c,blind=false,part="both"){
  const key=CARDS.indexOf(c)
  const glyph='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M16 8q4 4 0 8M19 5q7 7 0 14"/></svg>'
@@ -1222,7 +1228,7 @@ function listeningDeck(list){
 }
 function listeningView(t){
  return `<div class="card center"><div class="avatar">${avatar()}</div>
- <h2>${t.checked?esc(t.c.q):'Was hörst du?'}</h2>${speakers(t.c,!t.checked)}</div>`+
+ <h2>${t.checked?esc(t.c.q):'Was hörst du?'}</h2>${t.checked?abbrHint(t.c):""}${speakers(t.c,!t.checked)}</div>`+
  (t.checked?`<div class="card pop ${t.ok?'good':'hint'}" role="status"><h2>${t.ok?'Genau richtig!':'So heißt es auf Deutsch'}</h2><p>${esc(t.sol)}</p></div>`+btn('advance','Weiter','','primary wide'):
  t.choices.map((x,i)=>`<button data-act="pickGame" class="wide" data-v="${i}" ${t.heard?'':'disabled'}>${esc(x)}</button>`).join(''))
 }
@@ -1230,8 +1236,8 @@ function listeningView(t){
 function intro(t){
  const c=t.c
  return `<section class="play">${meter()}<div class="row">${btn('quit','✕','','plain')}<strong>Neues Wort · ${R.i+1} von ${R.count}</strong></div>
- <div class="card pop"><div class="avatar">${avatar()}</div><small>${LANG[L].name}</small><h1>${esc(c.q)}</h1>${speakers(c)}<h2>${esc(c.a)}</h2>
- ${c.ex?'<p>'+esc(c.ex)+'<br><small>'+esc(c.exd)+'</small></p>':''}<p>${esc(c.f)}</p><small>${esc(c.n)}</small></div>
+ <div class="card pop"><div class="avatar">${avatar()}</div><small>${LANG[L].name}</small><h1>${esc(c.q)}</h1>${abbrHint(c)}${speakers(c)}<h2>${esc(c.a)}</h2>
+ ${c.ex?'<p>'+esc(c.ex)+'<br><small>'+esc(c.exd)+'</small></p>':''}<p>${esc(c.f)}</p><small>${wordNote(c)}</small></div>
  ${btn('ready','Jetzt ausprobieren','','primary wide')}</section>`
 }
 
@@ -1263,7 +1269,7 @@ function book(){
  ${UNITS.filter(u=>u.lang===L).map(u=>btn('unit',esc(u.title)+' · '+u.cards.length,u.id,'wide '+(S.set.units[L].includes(u.id)?'on':''))).join('')}
  <small>Tippe eine Einheit an, um nur diese für deine Reise zu wählen.</small>
  ${btn('start','Runde starten','','primary wide')}${btn('write','Schreibtraining','','wide')}${pool().some(c=>c.f)?btn('forms','Formen üben','','wide'):''}</div>
- <h2>Wortschatz · ${pool().length}</h2><div class="card">${pool().map(c=>`<div class="wordVoice"><details><summary>${prog(c.id).box>=4?'⭐ ':''}${esc(c.q)} · ${esc(c.a)}</summary>${speakers(c,false,'slow')}<p>${esc(c.ex)}<br>${esc(c.exd)}</p><small>${esc(c.f)} ${esc(c.n)} · ${prog(c.id).ok}× richtig</small></details>${speakers(c,false,'icon')}</div>`).join('<hr style="border:1px solid #eef2fa">')}</div>`
+ <h2>Wortschatz · ${pool().length}</h2><div class="card">${pool().map(c=>`<div class="wordVoice"><details><summary>${prog(c.id).box>=4?'⭐ ':''}${esc(c.q)} · ${esc(c.a)}</summary>${abbrHint(c)}${speakers(c,false,'slow')}<p>${esc(c.ex)}<br>${esc(c.exd)}</p><small>${esc(c.f)} ${wordNote(c)} · ${prog(c.id).ok}× richtig</small></details>${speakers(c,false,'icon')}</div>`).join('<hr style="border:1px solid #eef2fa">')}</div>`
 }
 function club(){
  return `<h1>Deine Erfolge</h1><div class="card center"><div class="avatar">${avatar()}</div><h2>${team[Q.hero]} · Level ${1+Math.floor(Q.xp/100)}</h2><progress max="100" value="${Q.xp%100}"></progress><p>${Q.xp} XP · 💎 ${Q.gems} · 🔥 ${streak()} Tage</p><small>Rekord: ${Q.record} Treffer am Stück</small></div>
@@ -1495,7 +1501,7 @@ function gameBody(){
  return `<div class="row"><strong data-race>${Math.ceil(g.remaining/1000)} s</strong><small>Rekord · ${Q.races[L]||0}</small></div><div class="card"><h2>${esc(x.ask)}</h2></div>${x.choices.map((v,i)=>btn('race',esc(v),i,'wide')).join('')}<p class="center" role="status">${esc(g.last||'Tippe die Übersetzung an.')}</p>`
  }
  const prompt=k==='chat'?`<div class="chat"><b>${esc(g.title)}</b>${g.history.map(x=>'<p>'+esc(x.ask)+'</p><p class="mine">'+esc(x.sol)+'</p>').join('')}<p>${esc(t.ask)}</p></div>`:'<div class="card"><h2>'+esc(t.ask)+'</h2></div>'
- if(t.checked)return prompt+`<div class="card pop ${t.ok?'good':'hint'}"><b>${t.ok?'Genau!':'So passt es'}</b><p>${k==='chat'?esc(t.sol):esc(t.c.q)+' · '+esc(t.c.a)}</p>${k==='detect'?speakers(t.c):''}</div>`+btn('advance','Weiter','','primary wide')
+ if(t.checked)return prompt+`<div class="card pop ${t.ok?'good':'hint'}"><b>${t.ok?'Genau!':'So passt es'}</b><p>${k==='chat'?esc(t.sol):esc(t.c.q)+' · '+esc(t.c.a)}</p>${k==='detect'?abbrHint(t.c)+speakers(t.c):''}</div>`+btn('advance','Weiter','','primary wide')
  return prompt+t.choices.map((v,i)=>btn('pickGame',esc(v),i,'wide')).join('')
 }
 function gameView(){
@@ -1720,7 +1726,7 @@ function play(){
  const t=current(),k=t.kind
  if(t.intro)return intro(t)
  let body=''
- if(t.result)body=`<div class="card pop ${t.result==='ok'?'good':'hint'}" role="status"><h2>${t.result==='ok'?R.run>=3?'Combo ×'+R.run+' ✨':rnd(['Volltreffer!','Stark!','Genau richtig!']):esc(t.message||'So geht’s!')}</h2>${k==='match'?t.pairs.map(c=>'<div class="speakList"><span>'+esc(c.q)+' · '+esc(c.a)+'</span>'+speakers(c)+'</div>').join(''):'<p>'+esc(t.sol)+'</p>'}${k==='match'?'':(k==='choose'?'':speakers(t.c))+'<p>'+esc(t.c.q)+' · '+esc(t.c.a)+'</p><small>'+esc(t.c.ex)+'<br>'+esc(t.c.exd)+'<br>'+esc(t.c.n)+'</small>'}</div>${btn('next',R.i===R.tasks.length-1?'Ziel erreichen':'Weiter','','primary wide')}`
+ if(t.result)body=`<div class="card pop ${t.result==='ok'?'good':'hint'}" role="status"><h2>${t.result==='ok'?R.run>=3?'Combo ×'+R.run+' ✨':rnd(['Volltreffer!','Stark!','Genau richtig!']):esc(t.message||'So geht’s!')}</h2>${k==='match'?t.pairs.map(c=>'<div class="speakList"><span>'+esc(c.q)+' · '+esc(c.a)+abbrHint(c)+'</span>'+speakers(c)+'</div>').join(''):'<p>'+esc(t.sol)+'</p>'}${k==='match'?'':(k==='choose'?'':speakers(t.c))+'<p>'+esc(t.c.q)+' · '+esc(t.c.a)+'</p>'+(t.ask===t.c.q?'':abbrHint(t.c))+'<small>'+esc(t.c.ex)+'<br>'+esc(t.c.exd)+'<br>'+wordNote(t.c)+'</small>'}</div>${btn('next',R.i===R.tasks.length-1?'Ziel erreichen':'Weiter','','primary wide')}`
  else if(t.choices)body=t.choices.map((x,i)=>btn('choose',esc(x),i,'wide')).join('')
  else if(t.pairs){
  const col=(arr,side)=>'<div>'+arr.map(c=>{const j=t.pairs.indexOf(c);return t.matched.includes(j)?'<button disabled class="good wide">✓</button>':btn('pair',esc(c[side]),side+j,'wide '+(t.selected===side+j?'on':''))}).join('')+'</div>'
@@ -1732,7 +1738,7 @@ function play(){
  return `<section class="play">${meter()}<div class="row">${btn('quit','✕','','plain')}<progress class="step ${R.run>=3?'lit':''}" max="${R.tasks.length}" value="${R.i+(t.result?1:0)}"></progress><small>${R.i+1}/${R.tasks.length}</small></div>
  ${R.boss?bossPanel():R.mode==='gold'?'<div class="boss">👑 Legendär · 80 % beim ersten Versuch</div>':''}
  <div class="row"><div class="avatar" style="margin:0">${avatar()}</div><strong>${labels[k]+(k==='write'?LANG[L].name:'')}</strong></div>
- <div class="card"><h2>${esc(t.ask)}</h2>${k==='choose'?speakers(t.c):''}${t.help?'<p>'+esc(t.help)+'</p>':''}</div>
+ <div class="card"><h2>${esc(t.ask)}</h2>${t.ask===t.c?.q?abbrHint(t.c):''}${k==='choose'?speakers(t.c):''}${t.help?'<p>'+esc(t.help)+'</p>':''}</div>
  <div>${body}</div><div class="bottom">${t.result?'':(!t.pairs&&!t.choices?btn('check','Prüfen','','primary wide'):'')+btn('skip','Lösung zeigen','','plain wide')}</div></section>`
 }
 function grade(c,k,r){
