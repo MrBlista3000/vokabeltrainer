@@ -22,7 +22,7 @@ button:disabled{opacity:.52;cursor:default}
 .primary{color:white;background:#6648e8;border-color:#785df3;box-shadow:0 5px #4027ae;text-shadow:0 1px #492abc;font-size:18px}
 .wide,select{display:block;width:100%;margin:12px 0}
 .row,header,nav,.kr{display:flex;align-items:center;gap:8px;justify-content:space-between}
-header{margin-bottom:14px;font-weight:900}header b{font-size:21px;letter-spacing:-1px}b i{color:#6847e7;font-style:normal}
+header{margin-bottom:14px;font-weight:900}header .version{display:block;font:600 11px/1.1 system-ui;letter-spacing:.3px;color:#516783}header b{font-size:21px;letter-spacing:-1px}b i{color:#6847e7;font-style:normal}
 header button{padding:7px 10px;font-size:14px}
 small,.small,.muted{color:#536886;font-size:13px}
 h1,h2,h3,p{margin:8px 0}h1,h2{letter-spacing:-.7px;line-height:1.13;font-weight:900}h1{font-size:28px}
@@ -520,7 +520,7 @@ close-up|Nahaufnahme|Close-ups are good when you want to show a person's face an
 
 <script>
 'use strict';
-const APP_VERSION = 'LingoQuest-2.4';
+const APP_VERSION = 'LingoQuest-2.4.1';
 /* ---------- Hilfsfunktionen ---------- */
 const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1252,7 +1252,7 @@ function render(){
  stopVoice();warmAudio()
  const nav=['home','book','arcade','club','settings']
  $('main').innerHTML=(!storageOK?'<p>Browserspeicher eingeschränkt. Bitte den Lernstand sichern.</p>':'')+(R?play():`
- <header><b>Lingo<i>Quest</i></b>${btn('lang',LANG[L].flag+' '+L.toUpperCase()+' ▾')} ${btn('go','🔥 '+streak()+'　💎 '+Q.gems,'club','plain')}</header>
+ <header><b>Lingo<i>Quest</i><span class="version">v${APP_VERSION.split("-").pop()}</span></b>${btn('lang',LANG[L].flag+' '+L.toUpperCase()+' ▾')} ${btn('go','🔥 '+streak()+'　💎 '+Q.gems,'club','plain')}</header>
  ${({home,book,club,settings})[view]()}
  <nav>${nav.map((v,i)=>btn(v==='arcade'?'arcade':'go',`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"><path d="${i===2?'M8 5h8q4 0 5 6l1 6q0 5-6-1H8q-6 6-6 1l1-6q1-6 5-6ZM6 11h4m-2-2v4m7-2h.1m2.8-2h.1':icons[i>2?i-1:i]}"/></svg>`+['Reise','Wörter','Spiele','Erfolge','Optionen'][i],v,v===view?'on':v==='arcade'?'arcade':'')).join('')}</nav>`)
  if(view==='settings'&&!R)fillSnaps()
