@@ -1,7 +1,7 @@
 /* App online aktualisieren. Unveränderliche Sprachpakete einmalig für beide Sprachen speichern. */
-const CACHE='vokabeltrainer-lingoquest-24'
+const CACHE='vokabeltrainer-lingoquest-27'
 const app=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon-maskable-512.png','./apple-touch-icon.png']
-const voices=['./audio-en-v1.js','./audio-fr-v1.js']
+const voices=['./jubel-v1.js','./audio-en-v1.js','./audio-fr-v1.js']
 const paths=list=>new Set(list.map(f=>new URL(f,self.registration.scope).pathname))
 const appPaths=paths(app),audioPaths=paths(voices)
 self.addEventListener('install',event=>event.waitUntil((async()=>{

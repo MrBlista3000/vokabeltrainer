@@ -173,7 +173,39 @@ nav .arcade{color:#6847e7}nav .arcade svg{fill:#ece6ff}
 .formsheet em{color:#6033bc;font-style:normal;background:#efeaff;border-radius:6px;padding:1px 3px}
 .formLine{display:flex;justify-content:space-between;align-items:center;text-align:left;gap:8px;padding:10px 0;border-bottom:1px solid #26405118}
 .formLine:last-child{border:0}.formLine b{text-align:right}.formsheet h2{margin:0 0 8px}
-</style></head><body><main></main><input hidden type=file id=imp accept=".json,application/json">
+#party{padding:0;border:0;width:min(410px,92vw);color:#213655;border-radius:30px;text-align:center;max-height:92svh;overscroll-behavior:contain;box-shadow:0 20px 70px #17134555}
+#party::backdrop{background:#121c43a8;backdrop-filter:blur(4px)}
+body:has(#party){overflow:hidden}
+#party .art{position:relative;height:clamp(170px,33svh,310px);overflow:hidden;background:radial-gradient(circle at 50% 43%,#fff5b4,#ffe5ef 56%,#c9b0ff)}
+#party.en .art{background:radial-gradient(circle at 50% 43%,#ffffdb,#b5f6ef 60%,#80d1ff)}
+#party .art>svg:first-child{width:100%;height:100%;position:absolute;inset:0;filter:brightness(.65) saturate(.85)}
+#party .mascot{position:absolute;height:60%;left:50%;bottom:4%;transform:translateX(-50%)}
+#party .mascot svg{height:100%;display:block;transform-origin:50% 98%;animation:leap .84s ease-in-out 3}
+#party.en .mascot svg{animation-name:spinLeap}
+#party .medal{position:absolute;left:50%;top:19%;transform:translate(-50%,-50%);font-size:clamp(44px,9svh,84px);filter:drop-shadow(0 5px 0 #f39b2f);animation:glow 1.3s ease-in-out 3}
+#party.duoWin .mascot{left:34%;bottom:8%}
+#party.duoWin .mascot svg{animation:dance .66s ease-in-out 7}
+#party .chest{position:absolute;left:54%;bottom:9%;width:35%;filter:drop-shadow(0 6px 6px #23204459)}
+#party .lid{transform-origin:20px 65px;animation:openChest .86s .46s ease-out both}
+#party .lootGem{transform-origin:70px 67px;animation:prizeRise .7s .9s both}
+#party .winText{padding:18px 22px 22px}
+#party h2{font-size:clamp(22px,6vw,29px);line-height:1.13;margin:9px 0}
+#party .badge27{background:#f2ecff;color:#5630b4;display:inline-block;border-radius:18px;padding:5px 12px;font-size:14px}
+#party .reward27{display:flex;align-items:center;justify-content:center;gap:12px;margin:15px auto;color:#453097;font-size:18px}
+#party .reward27 b{background:#fef1d4;color:#884212;padding:6px 12px;border-radius:15px;animation:pop .5s ease-out}
+#party button{margin-bottom:3px}
+#party .spark27{position:absolute;pointer-events:none;width:7px;height:7px;border-radius:50%;background:var(--ink);box-shadow:0 0 7px var(--ink);animation:burst27 1.6s ease-out var(--delay) 3 both}
+#party .paper{height:13px;border-radius:2px;box-shadow:none;animation:paper27 2.2s ease-in var(--delay) 2 both}
+@keyframes burst27{0%{opacity:0;transform:translateY(60px) scale(.3)}15%{opacity:1;transform:translate(0)}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(.5)}}
+@keyframes paper27{0%{transform:translateY(-28px)}100%{transform:translate(var(--x),340px) rotate(540deg)}}
+@keyframes openChest{from{transform:translateY(12px)}to{transform:translateY(-11px) rotate(-17deg)}}
+@keyframes prizeRise{from{opacity:0;transform:translateY(44px) scale(.2)}to{opacity:1;transform:translateY(-6px)}}
+@keyframes leap{45%{transform:translateY(-12%) rotate(9deg)}85%{transform:scale(1.05,.95)}}
+@keyframes spinLeap{40%{transform:translateY(-10%) rotate(-12deg)}68%{transform:rotate(8deg)}}
+@keyframes dance{25%{transform:translateY(-8%) rotate(-14deg)}75%{transform:translateY(-7%) rotate(14deg)}}
+@keyframes glow{50%{transform:translate(-50%,-50%) scale(1.1) rotate(12deg)}}
+@media(prefers-reduced-motion:reduce){#party .spark27{display:none}#party .lid{transform:translateY(-12px) rotate(-17deg)}}
+</style><script defer src="./jubel-v1.js"></script></head><body><main></main><input hidden type=file id=imp accept=".json,application/json">
 <script type="text/plain" id="vokabeln">
 # ---------------- FRANZÖSISCH ----------------
 @fr|fr-ad|Au début (S. 158)
@@ -559,7 +591,7 @@ close-up|Nahaufnahme|Close-ups are good when you want to show a person's face an
 
 <script>
 'use strict';
-const APP_VERSION = 'LingoQuest-2.6';
+const APP_VERSION = 'LingoQuest-2.7';
 /* ---------- Hilfsfunktionen ---------- */
 const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1077,7 +1109,7 @@ function setup(){
  for(const k of ['en','fr','xp','gems','record','rounds'])if(!Number.isSafeInteger(Q[k])||Q[k]<0)Q[k]=0
  if(!Q.days||typeof Q.days!=='object')Q.days={}
  if(!Q.dualSince)Q.dualSince=today()
- initExtras();initPets();save()
+ Q.spoken??=true;initExtras();initPets();save()
  L=S.set.lang==='fr'?'fr':'en'
  for(const l of ['en','fr'])if(!S.set.units[l].length)S.set.units[l]=UNITS.filter(u=>u.lang===l).map(u=>u.id)
 }
@@ -1100,6 +1132,7 @@ const worn=()=>[Q.hero,Q.hat,Q.shirt,Q.pants,Q.jewel,Q.earrings,Q.shoes,Q.grin]
 const owned=(s,i)=>s===0?styles[0][i][1]<=reached()||!!Q.friends[i]:!i||!!Q.closet[s+'-'+i]
 function initPets(){
  for(const key of ['closet','friends','petNames'])Q[key]=Object.assign({},Q[key]||{})
+ weekStyles()
  if(!Q.petVersion){
  for(let i=0;i<4;i++){
   if(permanent()>=30*i||Q.hero===i)Q.friends[i]=true
@@ -1152,7 +1185,7 @@ function avatar(i=Q.hero,h=Q.hat,look=worn()){
  ${jewel===1||jewel===5?'<path d="M24 134L48 135" stroke="#ffd657" stroke-width="6"/><path fill="'+(jewel===1?'#ff6297':'#86f4ff')+'" d="M36 143L26 133L31 127H41L46 133Z"/>':''}
  <path fill="${scarf}" d="M43 90Q70 97 103 90L102 104Q76 119 43 103Z"/>
  ${jewel===2?Array.from({length:9},(_,j)=>'<circle cx="'+(45+j*7)+'" cy="'+(114-(j-4)**2*.52)+'" r="4.3" fill="white" stroke-width="1.4"/>').join(''):jewel===3||jewel===4?'<path d="M45 103L73 119L101 103" fill="none" stroke="#ffd351"/>'+(jewel===3?'<path d="M73 109L83 120L73 133L63 120Z" fill="#c589ff"/>':'<path d="M77 110A12 12 0 1 0 85 127Q68 130 77 110" fill="#f3faff"/>'):''}
- ${jewel===6?Array.from({length:9},(_,j)=>'<ellipse cx="'+(43+j*7.5)+'" cy="'+(114-(j-4)**2*.52)+'" rx="6" ry="5" fill="none" stroke="#89551c" stroke-width="6"/><ellipse cx="'+(43+j*7.5)+'" cy="'+(114-(j-4)**2*.52)+'" rx="6" ry="5" fill="none" stroke="#ffdb58" stroke-width="3.8"/>').join('')+'<circle cx="73" cy="125" r="11" fill="#ffbf30" stroke="#8e5415" stroke-width="2"/>'+star(73,125,9,'#fffcd7'):jewel===7?'<path d="M43 98Q73 104 103 98V111Q73 120 43 111Z" fill="#272438"/>'+[51,65,81,95].map(x=>'<path transform="translate('+x+' '+(x===51||x===95?106:109)+')" d="M0-5L5 0L0 5L-5 0Z" fill="#eeeeff" stroke="none"/>').join(''):''}
+ ${jewel>=8?weekPendant(jewel):jewel===6?Array.from({length:9},(_,j)=>'<ellipse cx="'+(43+j*7.5)+'" cy="'+(114-(j-4)**2*.52)+'" rx="6" ry="5" fill="none" stroke="#89551c" stroke-width="6"/><ellipse cx="'+(43+j*7.5)+'" cy="'+(114-(j-4)**2*.52)+'" rx="6" ry="5" fill="none" stroke="#ffdb58" stroke-width="3.8"/>').join('')+'<circle cx="73" cy="125" r="11" fill="#ffbf30" stroke="#8e5415" stroke-width="2"/>'+star(73,125,9,'#fffcd7'):jewel===7?'<path d="M43 98Q73 104 103 98V111Q73 120 43 111Z" fill="#272438"/>'+[51,65,81,95].map(x=>'<path transform="translate('+x+' '+(x===51||x===95?106:109)+')" d="M0-5L5 0L0 5L-5 0Z" fill="#eeeeff" stroke="none"/>').join(''):''}
  ${mirror(()=>'<path d="'+ear+'" fill="'+(i===4?'#34334b':color)+'"/>'+(i===5?'<path d="M50 40L38 8M44 25L30 17" stroke="#795136" stroke-width="7"/>':i===4?'':'<ellipse cx="32" cy="'+(i===1?28:43)+'" rx="8" ry="'+(i===1?18:10)+'" transform="rotate(-19 32 40)" fill="#ffb5ad" stroke="none"/>'))}
  <path d="M24 49Q41 29 62 32L59 24L76 30L86 21L87 32Q118 31 126 62L136 73L126 75L132 82Q115 103 74 103Q33 103 13 83L20 77L9 74Z"/>
  <path d="M19 79Q28 54 58 75Q73 84 89 74Q117 55 127 79Q110 101 72 101Q36 100 19 79" fill="#fff6df" stroke="none"/>
@@ -1164,7 +1197,7 @@ let tabPet=0,pickPet=0
 function wish(){
  const all=[]
  for(let s=1;s<styles.length;s++)styles[s].forEach(([name,w,price],i)=>{
-  if(!owned(s,i))all.push({name,w,price,s,i,key:s+'-'+i})
+  if(w!==99&&!owned(s,i))all.push({name,w,price,s,i,key:s+'-'+i})
  })
  return all.find(a=>a.key===Q.wish)||all.sort((a,b)=>a.w-b.w||a.price-b.price)[0]
 }
@@ -1187,15 +1220,15 @@ function atelier(){
   const copy=fit.slice();copy[s]=j
   return avatar(copy[0],copy[1],copy)
  }
- const detail=locked?'Ab '+worlds[w][0]+' · noch '+(5*w-Math.max(Q.en,Q.fr))+' '+(5*w-Math.max(Q.en,Q.fr)===1?'Etappe':'Etappen')+' in '+LANG[Q.en===Q.fr?L:Q.en>Q.fr?'en':'fr'].name:mine?active?'Ausgewählt':s?'In deiner Sammlung':petName(i):price+' 💎'+(price>Q.gems?' · noch '+(price-Q.gems)+' 💎':'')
+ const detail=locked&&w===99?'Exklusiv für 7 Lerntage in Folge':locked?'Ab '+worlds[w][0]+' · noch '+(5*w-Math.max(Q.en,Q.fr))+' '+(5*w-Math.max(Q.en,Q.fr)===1?'Etappe':'Etappen')+' in '+LANG[Q.en===Q.fr?L:Q.en>Q.fr?'en':'fr'].name:mine?active?'Ausgewählt':s?'In deiner Sammlung':petName(i):price+' 💎'+(price>Q.gems?' · noch '+(price-Q.gems)+' 💎':'')
  const select=active?'':locked||!mine&&price>Q.gems?btn('journey','Zur Reise','','primary'):btn('wear',mine?s?i?'Anziehen':'Ablegen':'Auswählen':'Kaufen · '+price+' 💎',key,'primary')
  return `<section class="closet"><div class="studio"><div class="row">${btn('home','‹ Reise','','plain')}<h2>Atelier</h2><small>💎 ${Q.gems}</small></div>
  ${model(i)}
  ${!s&&!mine?'<b>'+team[i]+'</b>':btn('rename',esc(petName(s?Q.hero:i))+' <span>✎</span>','','nameBtn plain')}</div>
  <div class="dressTabs">${slots.map((t,j)=>btn('dressTab',t,j,j===s?'on':'')).join('')}</div>
  <div class="dressInfo row"><div><b>${label}</b><small>${esc(detail)}</small></div>${select}</div>
- ${!mine&&s?btn('wish',Q.wish===key?'♥ Gemerkt · entfernen':'♡ Auf die Wunschliste',key,'plain'):''}
- <div class="rack">${styles[s].map(([n,world,cost],j)=>btn('tryPet',model(j)+n+'<small class="'+(owned(s,j)?'owned':'')+'">'+(fit[s]===j?'✓ Aktiv':owned(s,j)?s?'Im Schrank':'Verfügbar':world>reached()?'Welt '+(world+1):cost+' 💎')+'</small>',j,i===j?'on':'')).join('')}</div>
+ ${!mine&&s&&w!==99?btn('wish',Q.wish===key?'♥ Gemerkt · entfernen':'♡ Auf die Wunschliste',key,'plain'):''}
+ <div class="rack">${styles[s].map(([n,world,cost],j)=>btn('tryPet',model(j)+n+'<small class="'+(owned(s,j)?'owned':'')+'">'+(fit[s]===j?'✓ Aktiv':owned(s,j)?s?'Im Schrank':'Verfügbar':world===99?'7 Tage 🔥':world>reached()?'Welt '+(world+1):cost+' 💎')+'</small>',j,i===j?'on':'')).join('')}</div>
  <small class="tip">Alle fünf Etappen einer Sprache öffnet sich die nächste Welt. Deine Outfits kannst du in beiden Sprachen tragen.</small></section>`
 }
 function renamePet(){
@@ -1284,11 +1317,125 @@ function refreshClock(){
  $('[data-time="'+l+'"]').value=learned(l)
  }
 }
+const praiseLines=["Fünf Minuten Englisch. Richtig gut gemacht!","Englisch geschafft! Stark, wie du dranbleibst.","Dein Englischziel ist im Kasten!","Englisch für heute geschafft. Klasse!","Das war stark! Fünf Minuten Englisch.","Dein Englischstern gehört dir!","Fünf Minuten Englisch. Das hast du gerockt!","Englisch abgehakt. Feier dich dafür!","Englisch geschafft! Fünf Diamanten für dich.","Du bist drangeblieben. Englisch ist geschafft!","Fünf Minuten Englisch. Hut ab!","Englischziel erreicht. Das läuft bei dir!","Englisch geschafft. Gönn dir den Stern!","Starke Runde! Dein Englischziel ist erreicht.","Englisch sitzt für heute. Gut gemacht!","Englisch geschafft. Du ziehst das durch!","Ein Stern für deine fünf Minuten Englisch!","Dein Englischziel ist geschafft. Respekt!","Englisch für heute erledigt. Richtig stark!","Fünf Minuten Englisch. Du hast es geschafft!","Fünf Minuten Französisch. Bravo!","Französisch geschafft! Richtig gut gemacht.","Dein Französischziel ist im Kasten!","Französisch für heute geschafft. Super!","Stark geblieben! Fünf Minuten Französisch.","Dein Stern für Französisch ist da!","Fünf Minuten Französisch. Du hast es gerockt!","Französisch abgehakt. Feier dich dafür!","Französisch geschafft! Fünf Diamanten für dich.","Du bist drangeblieben. Französisch geschafft!","Fünf Minuten Französisch. Hut ab!","Französischziel erreicht! Das läuft bei dir.","Französisch geschafft. Der Stern gehört dir!","Klasse! Dein Französischziel ist erreicht.","Französisch für heute erledigt. Wie cool!","Französisch geschafft. Du ziehst das durch!","Ein Stern für fünf Minuten Französisch!","Französisch geschafft. Dafür gibt’s Applaus!","Deine fünf Minuten Französisch sind voll. Stark!","Französisch geschafft! Darauf kannst du stolz sein.","Zwei Sprachen. Zehn Minuten. Du bist eine Legende!","Beide Ziele geschafft! Die Schatztruhe gehört dir.","Englisch und Französisch. Heute hast du beides gerockt!","Zehn Minuten gelernt. Was für ein Doppelsieg!","Zwei Sterne für dich! Zeit fürs Feuerwerk!","Beide Sprachen geschafft! Deine Serie wächst.","Doppelt stark! Du hast dein Tagesziel erreicht.","Zehn Minuten durchgezogen! Richtig gut gemacht.","Beide Ziele erreicht! Fünfzehn Diamanten extra!","Zwei Sprachen an einem Tag. Respekt!","Alles geschafft! Das hast du dir verdient.","Zwei Sterne gesammelt. Jetzt wird gefeiert!","Englisch und Französisch geschafft. Was für ein Finale!","Du bist drangeblieben. Beide Sterne sind dein!","Zehn Minuten, zwei Sprachen. Einfach stark!","Dein Tagesziel ist geschafft. Bühne frei fürs Feuerwerk!","Beide Sprachen abgehakt. Du kannst stolz auf dich sein!","Geschafft! Die goldene Truhe geht auf!","Zwei Ziele, zwei Treffer. Was für ein Tag!","Du hast es geschafft! Heute leuchten beide Sterne."]
+
+let partyToken=0,partyTimer,partyNodes=[],partyQueue=[]
+function weekStyles(){
+ const count=Math.min(520,Object.keys(Q.closet).filter(k=>/^4-\d+$/.test(k)&&+k.slice(2)>=8&&Q.closet[k]).length)
+ styles[4].length=8
+ for(let j=0;j<=count;j++)styles[4].push([['Sternrubin','Mondlicht','Eisstern','Sonnenfeuer','Smaragd','Sternenstaub'][j%6]+' '+(j+1),99,0])
+ return count
+}
+function weekPendant(i){
+ const tint='hsl('+((i-8)*137+333)%360+' 90% 65%)'
+ return '<path d="M43 101Q73 132 103 101" stroke="#ffdb4a" stroke-width="5" fill="none"/><path d="M73 109L87 121L73 139L59 121Z" fill="'+tint+'" stroke="#ffe997" stroke-width="3"/><path fill="white" stroke="none" d="M73 111L76 120L83 122L76 124L73 133L70 124L63 122L70 120Z"/>'
+}
+function praiseIndex(kind){
+ const k=kind==='en'?0:kind==='fr'?1:2
+ Q.praiseTurns??={}
+ const i=Q.praiseTurns[k]??Math.floor(Math.random()*20)
+ Q.praiseTurns[k]=(i+7)%20
+ return 20*k+i
+}
+function dailyWin(d){
+ const events=[]
+ if(!d[L].starPaid){
+  d[L].starPaid=true;Q.gems+=5
+  events.push({kind:L,index:praiseIndex(L)})
+ }
+ if(both()&&!d.duoPaid){
+  d.duoPaid=true;Q.gems+=15
+  Q.days[clockDate]=Math.max(1,Q.days[clockDate]||0)
+  const n=streak()
+  Q.fire=Math.max(Q.fire||0,n)
+  const notes=awardDay()
+  if(n>0&&n%7===0){
+   const i=8+weekStyles()
+   Q.closet['4-'+i]=true
+   notes.push('Neu im Atelier · '+styles[4][i][0])
+   weekStyles()
+  }
+  events.push({kind:'duoWin',index:praiseIndex('duoWin'),n,notes})
+ }
+ Q.peak=permanent();save();flushIdb()
+ if(events.length){partyQueue=events;showParty()}
+}
+function partyFX(big){
+ return Array.from({length:big?60:34},(_,i)=>{
+  const a=i*Math.PI/10,r=44+23*(i%2)
+  return '<i class="spark27 '+(big?'':'paper')+'" style="left:'+(big?[17,78,50][Math.floor(i/20)]:i*37%100)+'%;top:'+(big?[26,34,19][Math.floor(i/20)]:0)+'%;--ink:'+['#ffce38','#fc77b0','#54f6da','#c29aff','#fff7ad'][i%5]+';--x:'+Math.round(Math.cos(a)*r)+'px;--y:'+Math.round(Math.sin(a)*r+17)+'px;--delay:'+(big?Math.floor(i/20)*.4:i%13*.095)+'s"></i>'
+ }).join('')
+}
+function chest27(){
+ return '<svg class="chest" viewBox="0 -22 150 157" aria-hidden="true"><g stroke="#833d17" stroke-width="5" stroke-linejoin="round"><g class="lid"><path d="M10 63V39Q10 19 29 19H121Q140 19 140 39V63Z" fill="#ffb420"/><rect x="21" y="31" width="108" height="31" rx="8" fill="#a34a24"/></g><path fill="#fdaa17" d="M10 72H140L133 124H17Z"/><path d="M32 79H118V115H32Z" fill="#d86a29"/><path fill="#fff190" d="M6 69H144V83H6Z"/><rect x="60" y="77" width="30" height="29" rx="6" fill="#ffd735"/><circle cx="75" cy="90" r="4"/></g><g class="lootGem"><path d="M43 39L55 22H95L107 39L75 73Z" fill="#34c8fb" stroke="white" stroke-width="4"/><path d="M44 39H106M55 22L75 71L95 22" stroke="#c3ffff" fill="none" stroke-width="3"/></g></svg>'
+}
+function stopPartyAudio(){
+ partyToken++;for(const node of partyNodes)try{node.stop()}catch{}
+ partyNodes=[]
+}
+function unlockPartyAudio(){
+ if(!Q?.sound||document.hidden)return
+ try{ac??=new AudioContext();if(ac.state==='suspended')ac.resume().catch(()=>{})}catch{}
+}
+document.addEventListener('pointerup',unlockPartyAudio)
+document.addEventListener('keydown',unlockPartyAudio)
+async function playPraise(e){
+ if(!Q.sound||document.hidden)return
+ const token=partyToken
+ try{
+ unlockPartyAudio()
+ const seq=e.kind==='en'?[440,554,659,880]:e.kind==='fr'?[587,740,880,1175,988]:[392,494,587,784,659,784,988,1175,1568]
+ seq.forEach((v,i)=>{
+  const a=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.108
+  a.frequency.value=v;a.type=i%2?'triangle':'sine'
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.042,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+.4)
+  a.connect(g).connect(ac.destination);partyNodes.push(a);a.start(t);a.stop(t+.42)
+ })
+ if(Q.spoken===false||!window.winClips?.[e.index])return
+ const data=Uint8Array.from(atob(window.winClips[e.index]),c=>c.charCodeAt(0))
+ const decoded=await ac.decodeAudioData(data.buffer)
+ if(token!==partyToken||document.hidden)return
+ const src=ac.createBufferSource();src.buffer=decoded;src.connect(ac.destination)
+ partyNodes.push(src);src.start(ac.currentTime+.6)
+ clearTimeout(partyTimer);partyTimer=setTimeout(advanceParty,Math.max(e.n?7000:4800,decoded.duration*1000+1200))
+ }catch{}
+}
+function advanceParty(){
+ clearTimeout(partyTimer);stopPartyAudio()
+ const dialog=$('#party');if(!dialog)return
+ dialog.close();dialog.remove()
+ if(partyQueue.length)showParty()
+ else{tickAt=performance.now();inputAt=tickAt;refreshClock()}
+}
+function showParty(){
+ stopVoice()
+ const e=partyQueue.shift(),big=!!e.n
+ const el=document.createElement('dialog')
+ el.id='party';el.className=e.kind;el.setAttribute('aria-labelledby','winTitle')
+ el.innerHTML=`<div class="art" aria-hidden="true">${big?scene(worlds[0])+chest27():'<div class="medal">⭐</div>'}${partyFX(big)}<div class="mascot">${avatar()}</div></div>
+ <div class="winText"><span class="badge27">${big?'✓ Englisch & Französisch · 10 Minuten':LANG[e.kind].name+' · 5 Minuten ✓'}</span>
+ <h2 id="winTitle">${esc(praiseLines[e.index])}</h2>
+ <div class="reward27">+${big?15:5} 💎 ${big?'<b>🔥 '+(e.n-1)+' → '+e.n+' '+(e.n===1?'Tag':'Tage')+'</b>':''}</div>
+ ${big?e.notes.map(t=>'<small>'+esc(t)+'</small><br>').join(''):''}
+ <button class="primary wide" type="button">${partyQueue.length?'Zur Schatztruhe ›':'Weiter'}</button></div>`
+ document.body.append(el)
+ el.oncancel=ev=>{ev.preventDefault();advanceParty()}
+ el.querySelector('button').onclick=advanceParty
+ el.showModal()
+ partyTimer=setTimeout(advanceParty,big?7000:4800)
+ if(Q.buzz)navigator.vibrate?.(big?[25,60,30]:20)
+ playPraise(e)
+}
+document.addEventListener('visibilitychange',()=>{
+ if($('#party')){if(document.hidden){stopPartyAudio();clearTimeout(partyTimer)}else partyTimer=setTimeout(advanceParty,5000)}
+})
+
 function tick(){
  if(!Q)return
  const now=performance.now(),elapsed=Math.min(now,inputAt+30000)-tickAt
  tickAt=now
  if(clockDate!==today()){clockDate=today();dailyCheck();if(!R||R.over)render();refreshClock();return}
+ if($("#party"))return
  if(R?.mode==='race'&&!R.over&&R.remaining<=30&&now-inputAt>=30000&&!document.hidden&&document.hasFocus()&&!$('#mdl')){raceTime(30);return}
  if(!R||R.over||elapsed<=0||elapsed>2000||document.hidden||!document.hasFocus()||$('#mdl')){refreshClock();return}
  const d=dayRec(clockDate),before=learned()
@@ -1296,17 +1443,11 @@ function tick(){
  const inc=Math.floor(learned()/1000)-Math.floor(before/1000)
  d.sec+=inc;d[L].sec+=inc
  if(before<goalMs&&done(L)){
- if(both()){
- Q.days[clockDate]=Math.max(1,Q.days[clockDate]||0)
- Q.fire=Math.max(Q.fire||0,streak())
- if(!d.duoPaid){Q.gems+=10;d.duoPaid=true}
- awardDay()
- }else{sound(true);toast(LANG[L].name+' geschafft! Nach der Runde geht’s mit '+LANG[other()].name+' weiter.',3300)}
- save();flushIdb()
+ dailyWin(d)
  }else if(Math.floor(before/5000)!==Math.floor(learned()/5000))save()
- refreshClock();raceTime(elapsed)
+ refreshClock();if(!$('#party'))raceTime(elapsed)
 }
-function resumeClock(){tick();inputAt=tickAt=performance.now();refreshClock()}
+function resumeClock(){if($('#party'))return;tick();inputAt=tickAt=performance.now();refreshClock()}
 function pauseClock(){inputAt=-Infinity;if(R&&!R.over){save();flushIdb()}}
 for(const type of ['pointerdown','input','keydown'])document.addEventListener(type,()=>{if(R&&!R.over)resumeClock()},{capture:true,passive:true})
 window.addEventListener('blur',pauseClock)
@@ -1415,7 +1556,7 @@ function home(){
  ${btn('start','▶ &nbsp; '+(both()?'Weiterspielen':'Jetzt spielen')+' · '+LANG[L].name,'','primary wide')}
  ${giftRow()}
  ${btn('fresh','Nur neue Vokabeln lernen','','wide fresh')}</div>
- <div class="row"><small>${both()?'✓ Tagesziel geschafft':'Beide Sprachen · +10 💎'}</small>${btn('go','Level '+(1+Math.floor(Q.xp/100))+' ›','club','plain')}</div>
+ <div class="row"><small>${both()?'✓ Tagesziel geschafft':'Beide Sprachen · +15 💎 extra'}</small>${btn('go','Level '+(1+Math.floor(Q.xp/100))+' ›','club','plain')}</div>
  <button class="daily hub row" data-act="go" data-v="club"><b>⚡</b><span>Tagesmissionen<small>${Q.boost?'⚡ Doppelte XP bereit':challenge().hits>=challenge().target?'✓ Trefferbonus gesammelt':challenge().target+' Treffer für 5 💎 · '+challenge().hits+' geschafft'}</small></span><b>›</b></button>`
 }
 function render(){
@@ -1441,7 +1582,7 @@ function club(){
  <div class="card"><h3>Abzeichen</h3>${['🌱 Erste Runde','🔥 Drei Tage in Folge','⚡ Fünf Treffer am Stück','🌍 Beide Sprachen','🏆 Gipfelsieg'].map((t,i)=>[Q.rounds,Q.fire>=3,Q.record>=5,Q.en&&Q.fr,Math.max(Q.en,Q.fr)>=5][i]?'<p>'+t+'</p>':'').join('')||'Spiele eine Runde für dein erstes Abzeichen.'}</div>`
 }
 function settings(){
- return `<h1>Optionen</h1><div class="card">${btn('toggle','Klänge · '+(Q.sound?'An':'Aus'),'sound','wide')}${btn('toggle','Vibration · '+(Q.buzz?'An':'Aus'),'buzz','wide')}${btn('kbd','Handytastatur · '+(S.set.kbd==='system'?'System':'LingoQuest'),'','wide')}${installEvt?btn('install','App installieren','','primary wide'):''}</div>
+ return `<h1>Optionen</h1><div class="card">${btn('toggle','Klänge · '+(Q.sound?'An':'Aus'),'sound','wide')}${btn('toggle','Gesprochenes Lob · '+(Q.spoken===false?'Aus':'An'),'spoken','wide')}${btn('toggle','Vibration · '+(Q.buzz?'An':'Aus'),'buzz','wide')}${btn('kbd','Handytastatur · '+(S.set.kbd==='system'?'System':'LingoQuest'),'','wide')}${installEvt?btn('install','App installieren','','primary wide'):''}</div>
  <div class="card"><h2>Lernstand</h2><p>${stats(S).words} Wörter geübt · ${stats(S).days} Lerntage</p>${btn('backup','Lernstand sichern','','wide')}${btn('restore','Lernstand laden','','wide')}<details><summary>Automatische Kopien</summary><div id="snaps"></div></details></div>`
 }
 const thresholds=[3,7,14,30,100]
@@ -1479,7 +1620,7 @@ function dailyCheck(){
 }
 function monthDays(m){return Object.keys(S.days).filter(d=>d.startsWith(m)&&both(d)).length}
 function awardDay(){
- const n=streak(),m=today().slice(0,7),notes=['Beide Sprachen · +10 💎']
+ const n=streak(),m=today().slice(0,7),notes=[]
  if(thresholds.includes(n)&&!Q.milestones[n]){
  Q.milestones[n]=true;Q.gems+=n;notes.push('🔥 '+n+' Lerntage in Folge · +'+n+' 💎')
  }
@@ -1487,7 +1628,7 @@ function awardDay(){
  Q.badges[m]=true;notes.push('Monatsabzeichen · '+medals[Number(m.slice(5))-1])
  }
  Q.peak=permanent()
- cheer(notes.length>1?'Meilenstein!':'Tagesziel geschafft!',notes.join(' · '),true)
+ return notes
 }
 function dayTasks(d=S.days[today()]||{}){
  const n=parseD(today()).getDay()
